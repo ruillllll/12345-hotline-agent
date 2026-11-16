@@ -1,0 +1,11 @@
+{
+  "boundary": "芜湖现有冻结测试集；只测原文检索，未认证政策效力或人工金标",
+  "cases": 75,
+  "cases_with_gold": 72,
+  "dense_recall_at_5": 0.4305555555555556,
+  "dense_mrr_at_5": 0.3011574074074073,
+  "hybrid_recall_at_5": 0.06944444444444445,
+  "hybrid_mrr_at_5": 0.0224537037037037,
+  "gold_absent_from_union20": 19,
+  "gold_in_union_but_lost_from_top5": 48
+}

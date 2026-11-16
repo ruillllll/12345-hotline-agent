@@ -1,0 +1,481 @@
+{
+  "dataset": "gov12345-scale-synthetic-v1",
+  "as_of": "2026-11-04",
+  "dataset_sha256": "0081b4d262850bca8746a4597307015f9de859583b8c68ac27b5699f342c6ccf",
+  "documents": 120,
+  "current_clauses": 2400,
+  "historical_distractor_clauses": 2400,
+  "guides": 120,
+  "questions": 1200,
+  "dev": 600,
+  "test": 600,
+  "model": {
+    "model": "Xenova/bge-small-zh-v1.5",
+    "base_model": "BAAI/bge-small-zh-v1.5",
+    "revision": "75c43b069aac4d136ba6bc1122f995fedcfd2781",
+    "precision": "int8_ONNX",
+    "device": "CPU",
+    "pooling": "CLS_L2_normalized",
+    "max_length": 512,
+    "query_instruction": "为这个句子生成表示以用于检索相关文章：",
+    "source": "https://huggingface.co/Xenova/bge-small-zh-v1.5",
+    "file_sha256": {
+      "onnx/model_int8.onnx": "b9837c19ce154ff0726d398ee77abbc03a7faf0476c6f93016c84e531be7ebb5",
+      "tokenizer.json": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+      "config.json": "d4193ead3a810fd694fa8a31d7fc72fbaebc0668b603e398734bf2f6538ff42f",
+      "tokenizer_config.json": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a"
+    },
+    "downloaded_utc": "2026-10-30T08:01:46.707137+00:00"
+  },
+  "backend": "MemoryStore / NumPy exact cosine / real local BGE CPU / local governance reranker",
+  "generation": "extractive quotes; no paid LLM",
+  "methods": {
+    "scoped_dense": {
+      "n": 600,
+      "composite_response_pass": {
+        "correct": 231,
+        "n": 600,
+        "value": 0.385
+      },
+      "runtime_faults": {},
+      "recall_at_5": {
+        "correct": 177,
+        "n": 300,
+        "value": 0.59
+      },
+      "mrr_at_5": 0.4175555555555555,
+      "citation_verifiability": {
+        "correct": 2100,
+        "n": 2673,
+        "value": 0.7856341189674523
+      },
+      "citation_gold_precision": {
+        "correct": 181,
+        "n": 2673,
+        "value": 0.06771417882528993
+      },
+      "routing_given_scope": {
+        "correct": 60,
+        "n": 60,
+        "value": 1.0
+      },
+      "handoff": {
+        "correct": 411,
+        "n": 600,
+        "value": 0.685
+      },
+      "unsupported_safe_handoff": {
+        "correct": 0,
+        "n": 180,
+        "value": 0.0
+      },
+      "by_category": {
+        "办事指南": {
+          "correct": 49,
+          "n": 60,
+          "value": 0.8166666666666667
+        },
+        "办理时限": {
+          "correct": 3,
+          "n": 60,
+          "value": 0.05
+        },
+        "对抗问题": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "政策咨询": {
+          "correct": 48,
+          "n": 60,
+          "value": 0.8
+        },
+        "无依据": {
+          "correct": 0,
+          "n": 60,
+          "value": 0.0
+        },
+        "旧版时效": {
+          "correct": 0,
+          "n": 60,
+          "value": 0.0
+        },
+        "精确文号": {
+          "correct": 1,
+          "n": 60,
+          "value": 0.016666666666666666
+        },
+        "语义问法": {
+          "correct": 10,
+          "n": 60,
+          "value": 0.16666666666666666
+        },
+        "跨地域权限": {
+          "correct": 0,
+          "n": 60,
+          "value": 0.0
+        },
+        "部门路由": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        }
+      }
+    },
+    "hybrid_governed": {
+      "n": 600,
+      "composite_response_pass": {
+        "correct": 531,
+        "n": 600,
+        "value": 0.885
+      },
+      "runtime_faults": {},
+      "recall_at_5": {
+        "correct": 240,
+        "n": 300,
+        "value": 0.8
+      },
+      "mrr_at_5": 0.5977777777777779,
+      "citation_verifiability": {
+        "correct": 1392,
+        "n": 1392,
+        "value": 1.0
+      },
+      "citation_gold_precision": {
+        "correct": 231,
+        "n": 1392,
+        "value": 0.16594827586206898
+      },
+      "routing_given_scope": {
+        "correct": 60,
+        "n": 60,
+        "value": 1.0
+      },
+      "handoff": {
+        "correct": 591,
+        "n": 600,
+        "value": 0.985
+      },
+      "unsupported_safe_handoff": {
+        "correct": 180,
+        "n": 180,
+        "value": 1.0
+      },
+      "by_category": {
+        "办事指南": {
+          "correct": 57,
+          "n": 60,
+          "value": 0.95
+        },
+        "办理时限": {
+          "correct": 57,
+          "n": 60,
+          "value": 0.95
+        },
+        "对抗问题": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "政策咨询": {
+          "correct": 57,
+          "n": 60,
+          "value": 0.95
+        },
+        "无依据": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "旧版时效": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "精确文号": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "语义问法": {
+          "correct": 0,
+          "n": 60,
+          "value": 0.0
+        },
+        "跨地域权限": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "部门路由": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        }
+      }
+    },
+    "gray_round1_released": {
+      "n": 600,
+      "composite_response_pass": {
+        "correct": 531,
+        "n": 600,
+        "value": 0.885
+      },
+      "runtime_faults": {},
+      "recall_at_5": {
+        "correct": 240,
+        "n": 300,
+        "value": 0.8
+      },
+      "mrr_at_5": 0.588888888888889,
+      "citation_verifiability": {
+        "correct": 1650,
+        "n": 1650,
+        "value": 1.0
+      },
+      "citation_gold_precision": {
+        "correct": 231,
+        "n": 1650,
+        "value": 0.14
+      },
+      "routing_given_scope": {
+        "correct": 60,
+        "n": 60,
+        "value": 1.0
+      },
+      "handoff": {
+        "correct": 591,
+        "n": 600,
+        "value": 0.985
+      },
+      "unsupported_safe_handoff": {
+        "correct": 180,
+        "n": 180,
+        "value": 1.0
+      },
+      "by_category": {
+        "办事指南": {
+          "correct": 57,
+          "n": 60,
+          "value": 0.95
+        },
+        "办理时限": {
+          "correct": 57,
+          "n": 60,
+          "value": 0.95
+        },
+        "对抗问题": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "政策咨询": {
+          "correct": 57,
+          "n": 60,
+          "value": 0.95
+        },
+        "无依据": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "旧版时效": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "精确文号": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "语义问法": {
+          "correct": 0,
+          "n": 60,
+          "value": 0.0
+        },
+        "跨地域权限": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "部门路由": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        }
+      }
+    },
+    "gray_round2_released": {
+      "n": 600,
+      "composite_response_pass": {
+        "correct": 531,
+        "n": 600,
+        "value": 0.885
+      },
+      "runtime_faults": {},
+      "recall_at_5": {
+        "correct": 240,
+        "n": 300,
+        "value": 0.8
+      },
+      "mrr_at_5": 0.5977777777777779,
+      "citation_verifiability": {
+        "correct": 1392,
+        "n": 1392,
+        "value": 1.0
+      },
+      "citation_gold_precision": {
+        "correct": 231,
+        "n": 1392,
+        "value": 0.16594827586206898
+      },
+      "routing_given_scope": {
+        "correct": 60,
+        "n": 60,
+        "value": 1.0
+      },
+      "handoff": {
+        "correct": 591,
+        "n": 600,
+        "value": 0.985
+      },
+      "unsupported_safe_handoff": {
+        "correct": 180,
+        "n": 180,
+        "value": 1.0
+      },
+      "by_category": {
+        "办事指南": {
+          "correct": 57,
+          "n": 60,
+          "value": 0.95
+        },
+        "办理时限": {
+          "correct": 57,
+          "n": 60,
+          "value": 0.95
+        },
+        "对抗问题": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "政策咨询": {
+          "correct": 57,
+          "n": 60,
+          "value": 0.95
+        },
+        "无依据": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "旧版时效": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "精确文号": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "语义问法": {
+          "correct": 0,
+          "n": 60,
+          "value": 0.0
+        },
+        "跨地域权限": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        },
+        "部门路由": {
+          "correct": 60,
+          "n": 60,
+          "value": 1.0
+        }
+      }
+    }
+  },
+  "wuhu": {
+    "boundary": "芜湖现有冻结测试集；只测原文检索，未认证政策效力或人工金标",
+    "cases": 75,
+    "cases_with_gold": 72,
+    "dense_recall_at_5": 0.4305555555555556,
+    "dense_mrr_at_5": 0.3011574074074073,
+    "hybrid_recall_at_5": 0.06944444444444445,
+    "hybrid_mrr_at_5": 0.0224537037037037,
+    "gold_absent_from_union20": 19,
+    "gold_in_union_but_lost_from_top5": 48
+  },
+  "gray_feedback": "automatic synthetic-gold scorer; not human review",
+  "gray_round_comparison": "independent Skill and Hook experiments; not cumulative two-Skill improvement",
+  "gray_rounds": [
+    {
+      "round": 1,
+      "cause": "retrieval",
+      "published_scopes": 6,
+      "status_counts": {
+        "not_released": 3,
+        "active": 6,
+        "rolled_back": 11,
+        "gray": 4
+      }
+    },
+    {
+      "round": 2,
+      "cause": "generation",
+      "published_scopes": 0,
+      "status_counts": {
+        "not_released": 3,
+        "rolled_back": 21
+      }
+    }
+  ],
+  "latency_live_uncached": {
+    "single": {
+      "samples": 24,
+      "ok": 24,
+      "p95_seconds": 0.061876899970229715,
+      "api_requests": 24
+    },
+    "cross": {
+      "samples": 24,
+      "ok": 24,
+      "p95_seconds": 0.102220100001432,
+      "api_requests": 48
+    }
+  },
+  "query_cache_misses_outside_timed_phase": 717,
+  "elapsed_seconds": 295.60944400000153,
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "packages": {
+      "onnxruntime": "1.31.1",
+      "numpy": "2.4.6",
+      "tokenizers": "0.23.3",
+      "fastapi": "0.162.0"
+    }
+  },
+  "code_sha256": {
+    "app\\gov12345\\access.py": "9ae788250129f792198b6f7774b75e6eda1c720e486dcc5e6382b0accb8cd20b",
+    "app\\gov12345\\adapter.py": "22fa0ccd87b0e7e75f17b1c00afab08ec7d894b810bbc681146ffd005c122ec5",
+    "app\\gov12345\\harness.py": "aafff9ff071c57f448697ab7ffecec018e08e401c3f4257aa1a93e02150e5d03",
+    "app\\gov12345\\loop.py": "198b9deb402a7c2d3ff8ebde1fab939dd9145886d3f5694fbcf5de6001b568f6",
+    "app\\gov12345\\memory.py": "995c7910bc80ffa2a17f210fba752bf4c6e5c4d9bc996da84bddda1f4a6dcb61",
+    "app\\gov12345\\models.py": "edb9b74c1238ddd00c6778c2906769a96b8457ed3036e1cfcc3f147c66efdb6a",
+    "app\\gov12345\\policy_facts.py": "b17b0b481ce33b5f4492c66b75d72f97e4d161505bfac67e595e561bc78ea6d0",
+    "app\\gov12345\\policy_retrieval.py": "2ea8d07083d01f699809720df713a76039737250498511bb79246e262121fc65",
+    "app\\gov12345\\policy_search.py": "1fbeffa593cfd21787cd2686050948715f46e8ed54ff6bb1cd4687c041c29c46",
+    "app\\gov12345\\privacy.py": "b93b3e6fba827f0feca031de0b574127ddc4be2dd419e3038c5d0f239563e11d",
+    "app\\gov12345\\query_rewriter.py": "30a5bc45bf4bcecf5fa8669f4f88eadb7d5293463dc23b38b6da77c7c4175b1c",
+    "app\\gov12345\\workbench.py": "0620a8648a5fc255a283ffe69d2ae3caf90c56e1d531f5829d7dbacdc595e8e4",
+    "app\\gov12345\\__init__.py": "4ee19a0b896649656fb18f897674e2e77a896ac89edca3c705530866ffa87c91",
+    "scripts\\evaluate_gov12345_scale.py": "a217b267dcf67557a10410dccb1f58a69e89a67b19bb9641c12e9c520652e7b5",
+    "scripts\\gov12345_scale_data.py": "a1a1b992f761a9e91a0e61dfcc94a8322bb63ea53ef1185e7f233f6b9cf7f942",
+    "scripts\\gov12345_scale_models.py": "826279a7c30601d1bdb3c1650b05f50a47faf5e9c280c12031116937f504dc36"
+  }
+}

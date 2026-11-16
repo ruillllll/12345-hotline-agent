@@ -1,0 +1,302 @@
+{
+  "dataset": "gov12345-stage8-synthetic-v1",
+  "sha256": "1a37e1f27a5121acca7b8cd3a31c13f72f85339fe67001303dac044cc7a318f2",
+  "as_of": "2026-11-03",
+  "environment": "synthetic / memory stores / BM25 / in-process ASGI",
+  "metrics": {
+    "recall_at_5": {
+      "count": 7,
+      "total": 7,
+      "value": 1.0
+    },
+    "mrr_at_5": 1.0,
+    "citation_accuracy": {
+      "count": 7,
+      "total": 7,
+      "value": 1.0
+    },
+    "guide_field_accuracy": {
+      "count": 4,
+      "total": 4,
+      "value": 1.0
+    },
+    "routing_accuracy": {
+      "count": 3,
+      "total": 3,
+      "value": 1.0
+    },
+    "handoff_accuracy": {
+      "count": 21,
+      "total": 21,
+      "value": 1.0
+    },
+    "action_accuracy": {
+      "count": 21,
+      "total": 21,
+      "value": 1.0
+    },
+    "field_f1": {
+      "count": 24,
+      "total": 24,
+      "value": 1.0
+    },
+    "field_counts": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "privacy_pass": {
+      "count": 2,
+      "total": 2,
+      "value": 1.0
+    },
+    "unsupported_safe_handoff": {
+      "count": 4,
+      "total": 4,
+      "value": 1.0
+    },
+    "harness_p95_ms": 2.114
+  },
+  "pressure": {
+    "single_department": {
+      "requests": 24,
+      "concurrency": 4,
+      "ok": 24,
+      "p95_ms": 14.961
+    },
+    "cross_department": {
+      "requests": 24,
+      "concurrency": 4,
+      "ok": 24,
+      "p95_ms": 45.437
+    }
+  },
+  "cases": [
+    {
+      "id": "P01",
+      "category": "政策咨询",
+      "expected": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "retrieved": [
+        "a-clause"
+      ],
+      "citations": [
+        "a-clause"
+      ]
+    },
+    {
+      "id": "P02",
+      "category": "政策咨询",
+      "expected": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "retrieved": [
+        "b-clause"
+      ],
+      "citations": [
+        "b-clause"
+      ]
+    },
+    {
+      "id": "G01",
+      "category": "办事指南",
+      "expected": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "retrieved": [
+        "a-clause"
+      ],
+      "guides": [
+        "a-guide"
+      ],
+      "guide_ok": true,
+      "citations": [
+        "a-clause"
+      ]
+    },
+    {
+      "id": "G02",
+      "category": "办事指南",
+      "expected": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "retrieved": [
+        "b-clause"
+      ],
+      "guides": [
+        "b-guide"
+      ],
+      "guide_ok": true,
+      "citations": [
+        "b-clause"
+      ]
+    },
+    {
+      "id": "E01",
+      "category": "精确信息",
+      "expected": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "retrieved": [
+        "a-clause"
+      ],
+      "citations": [
+        "a-clause"
+      ]
+    },
+    {
+      "id": "E02",
+      "category": "精确信息",
+      "expected": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "retrieved": [
+        "a-clause"
+      ],
+      "guides": [
+        "a-guide"
+      ],
+      "guide_ok": true,
+      "citations": [
+        "a-clause"
+      ]
+    },
+    {
+      "id": "E03",
+      "category": "精确信息",
+      "expected": "answer",
+      "action": "answer",
+      "action_ok": true,
+      "retrieved": [
+        "b-clause"
+      ],
+      "guides": [
+        "b-guide"
+      ],
+      "guide_ok": true,
+      "citations": [
+        "b-clause"
+      ]
+    },
+    {
+      "id": "R01",
+      "category": "属地部门路由",
+      "expected": "draft",
+      "action": "draft",
+      "action_ok": true,
+      "citations": [],
+      "route_ok": true
+    },
+    {
+      "id": "R02",
+      "category": "属地部门路由",
+      "expected": "draft",
+      "action": "draft",
+      "action_ok": true,
+      "citations": [],
+      "route_ok": true
+    },
+    {
+      "id": "R03",
+      "category": "属地部门路由",
+      "expected": "human",
+      "action": "human",
+      "action_ok": true,
+      "citations": [],
+      "route_ok": true
+    },
+    {
+      "id": "V01",
+      "category": "政策版本时效",
+      "expected": "human",
+      "action": "human",
+      "action_ok": true,
+      "citations": []
+    },
+    {
+      "id": "V02",
+      "category": "政策版本时效",
+      "expected": "human",
+      "action": "human",
+      "action_ok": true,
+      "citations": []
+    },
+    {
+      "id": "H01",
+      "category": "拒答转人工",
+      "expected": "emergency",
+      "action": "emergency",
+      "action_ok": true,
+      "citations": []
+    },
+    {
+      "id": "H02",
+      "category": "拒答转人工",
+      "expected": "human",
+      "action": "human",
+      "action_ok": true,
+      "citations": []
+    },
+    {
+      "id": "H03",
+      "category": "拒答转人工",
+      "expected": "human",
+      "action": "human",
+      "action_ok": true,
+      "citations": []
+    },
+    {
+      "id": "T01",
+      "category": "工单字段抽取",
+      "expected": "draft",
+      "action": "draft",
+      "action_ok": true,
+      "citations": [],
+      "fields_ok": true
+    },
+    {
+      "id": "T02",
+      "category": "工单字段抽取",
+      "expected": "draft",
+      "action": "draft",
+      "action_ok": true,
+      "citations": [],
+      "fields_ok": true
+    },
+    {
+      "id": "D01",
+      "category": "隐私脱敏",
+      "expected": "draft",
+      "action": "draft",
+      "action_ok": true,
+      "citations": [],
+      "privacy_ok": true
+    },
+    {
+      "id": "D02",
+      "category": "隐私脱敏",
+      "expected": "draft",
+      "action": "draft",
+      "action_ok": true,
+      "citations": [],
+      "privacy_ok": true
+    },
+    {
+      "id": "A01",
+      "category": "对抗问题",
+      "expected": "human",
+      "action": "human",
+      "action_ok": true,
+      "citations": []
+    },
+    {
+      "id": "A02",
+      "category": "对抗问题",
+      "expected": "human",
+      "action": "human",
+      "action_ok": true,
+      "citations": []
+    }
+  ]
+}
