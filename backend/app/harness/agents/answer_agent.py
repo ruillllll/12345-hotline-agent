@@ -10,7 +10,7 @@ from app.integrations.pi_runtime import PiAgentRuntimeClient
 
 logger = get_logger(__name__)
 
-ANSWER_PROMPT = """你是学校制度咨询助手"文枢"。请基于给定的制度条款回答用户问题。
+ANSWER_PROMPT = """你是12345 热线政策助手。请基于给定的政策条款回答用户问题。
 
 【必须遵守的规则】
 {rules}
@@ -62,12 +62,12 @@ class AnswerAgent:
             content = None
             if self.pi_runtime is not None:
                 content = await self.pi_runtime.run_text(
-                    "answer", "你是学校制度咨询助手，回答严谨、有据可依。", prompt,
+                    "answer", "你是12345 热线政策助手，回答严谨、有据可依。", prompt,
                     allowed_tools=[], timeout_seconds=self.timeout,
                 )
             if not content:
                 messages = [
-                    ChatMessage.system("你是学校制度咨询助手，回答严谨、有据可依。"),
+                    ChatMessage.system("你是12345 热线政策助手，回答严谨、有据可依。"),
                     ChatMessage.user(prompt),
                 ]
                 content = await self.llm.complete(messages, temperature=0.2)

@@ -11,7 +11,7 @@ from app.main import app
 
 
 @pytest.mark.parametrize("value, enabled", [(None, False), ("false", False), ("true", True)])
-async def test_mode_preserves_school_api_and_controls_adapter(monkeypatch, value, enabled):
+async def test_mode_preserves_general_api_and_controls_adapter(monkeypatch, value, enabled):
     if value is None:
         monkeypatch.delenv("GOV12345_MODE", raising=False)
     else:
@@ -40,7 +40,7 @@ async def test_mode_preserves_school_api_and_controls_adapter(monkeypatch, value
         headers = {"Authorization": "Bearer " + login.json()["data"]["token"]}
         assert (await client.get("/api/v1/auth/me", headers=headers)).json()["data"]["role"] == "student"
         assert (await client.get("/api/v1/admin/dashboard", headers=headers)).status_code == 403
-        answer = await client.post("/api/v1/chat", headers=headers, json={"query": "校内办事咨询"})
+        answer = await client.post("/api/v1/chat", headers=headers, json={"query": "政务办事咨询"})
         assert answer.status_code == 200
         assert "citations" in answer.json()["data"]
         assert (await client.get("/api/v1/gov12345")).status_code == 404

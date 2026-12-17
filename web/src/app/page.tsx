@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { clearToken, me, type User } from "@/lib/api";
+import { destinationForUser } from "@/lib/session-destination";
 import Login from "@/components/Login";
 import Chat from "@/components/Chat";
 import AdminDashboard from "@/components/AdminDashboard";
@@ -9,6 +10,7 @@ import AdminDashboard from "@/components/AdminDashboard";
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const destination = user ? destinationForUser(user) : null;
 
   useEffect(() => {
     me()
@@ -17,6 +19,10 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    if (destination) window.location.replace(destination);
+  }, [destination]);
+
   const onLogin = useCallback((u: User) => setUser(u), []);
 
   const onLogout = useCallback(() => {
@@ -24,10 +30,10 @@ export default function Home() {
     setUser(null);
   }, []);
 
-  if (loading) {
+  if (loading || destination) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "#6b7280" }}>
-        加载中…
+      <div role="status" style={{ minHeight: "100dvh", display: "grid", placeContent: "center", color: "var(--muted)" }}>
+        {loading ? "加载中…" : "正在打开工作台…"}
       </div>
     );
   }

@@ -1,6 +1,14 @@
-# 文枢后端（Python + FastAPI）
+# 12345 热线政策助手后端（Python + FastAPI）
 
-实现技术方案中的 L1 接入层（API）、L2 Harness 协同层、L3 Loop 进化层、L4 数据与检索层。
+## 演示与政策管理
+
+先按[服务联调说明](../docs/gov12345-live.md)配置受理事项、政策提交和独立审核权限。登录后，上传员提交公开原文，审核员核对，上传员发布，坐席在同一事项中查询政策依据。
+
+- `POST /api/v1/gov12345/interactions` 接收问题、授权事项和可选会话 ID。`GovHarness` 负责意图识别、合规检查、检索、答复和核验。
+- `/api/v1/gov12345/policies` 下的接口处理文件预览、条款提交、审核和发布。发布需配置可用的 Milvus 索引。
+- 通用问答继续使用 `POST /api/v1/chat` 和 `Orchestrator.answer()`。通用管理权限不能代替政务事项授权。
+
+配置示例 `.env.example` 已设置 `GOV12345_MODE=true`、`SEED_DEMO_USERS=false`。不提供配置时，代码中的政务开关默认为关闭。完整实现见[代码解读](../design_files/12345-代码解读.md)。
 
 ## 目录结构
 
@@ -10,12 +18,13 @@ backend/
 │   ├── main.py              # FastAPI 入口 + lifespan + /metrics + 种子账号/字段回填
 │   ├── config.py            # 环境配置（DeepSeek / 中转站 / 存储 / Loop / 鉴权 / 审核）
 │   ├── deps.py              # 依赖装配（构建全局单例容器，含 auth / review_engine）
-│   ├── auth.py              # 鉴权：用户账号 + HMAC Token + 角色（student/admin）
+│   ├── auth.py              # 鉴权，用户账号、HMAC Token 和角色
+│   ├── gov12345/            # 授权、政策入库、检索、GovHarness、工单与反馈复核
 │   ├── api/                 # L1 接入层
 │   │   ├── router.py        # 路由汇总
 │   │   ├── schemas.py       # 请求/响应模型
 │   │   ├── deps.py          # 鉴权依赖（get_optional_user / require_user / require_admin）
-│   │   └── routes/          # auth / chat / documents / departments / feedback / admin / internal / health
+│   │   └── routes/          # gov12345 / gov12345_policy / auth / chat / documents / admin 等
 │   ├── harness/             # L2 多智能体协同
 │   │   ├── orchestrator.py  # 总调度（DAG 编排）
 │   │   ├── base.py          # Intent / Answer / Citation / Verification 类型
@@ -54,7 +63,7 @@ backend/
 ### 方式一：Docker（推荐）
 
 ```bash
-# 在项目根目录 program/ 下
+# 在项目根目录按联调说明完成配置后执行
 docker compose up --build
 ```
 
@@ -66,13 +75,13 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 配置密钥
-cp ../.env.example ../.env   # 编辑填入 DEEPSEEK_API_KEY / RELAY_API_KEY
+# 仅在没有现有配置时复制模板，再按联调说明填写密钥
+test -f ../.env || cp ../.env.example ../.env
 
 # 内存模式启动（无需 MongoDB/Redis，快速体验）
 export STORAGE_MODE=memory
 export EMBEDDING_PROVIDER=hash   # 无网络时用确定性向量
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --env-file ../.env --reload --port 8000
 ```
 
 ### 可选依赖
@@ -85,6 +94,8 @@ uvicorn app.main:app --reload --port 8000
 
 | 变量 | 说明 |
 |---|---|
+| `GOV12345_MODE` / `SEED_DEMO_USERS` | 启用热线接口并连接 MongoDB 时，分别设为 `true` 与 `false` |
+| `GOV12345_MILVUS_URI` / `GOV12345_EMBEDDING_MODEL` | 政策候选索引地址与向量模型 |
 | `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` | 主力对话模型（默认 `deepseek-v4-flash`） |
 | `RELAY_API_KEY` / `RELAY_BASE_URL` | 中转站（OpenAI 兼容），用于 bge 等非 DeepSeek 模型 |
 | `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL` | `relay`(`text-embedding-3-large`) / `local` / `hash` |
@@ -96,20 +107,20 @@ uvicorn app.main:app --reload --port 8000
 ## 运行与验证
 
 ```bash
-# 种子数据（部门/术语/校历/默认规则/3 条基线 Skill）
+# 通用问答的种子数据（部门、术语、办事日历、默认规则与 3 条基线 Skill）
 python -m scripts.seed_data
 
 # 演示数据（合并部门 + 每部门模拟文档/待审核单/badcase/初始 Skill）
 python -m scripts.seed_demo_data
 
-# 导入 department_files 示例文档
-python -m scripts.ingest_department_files --base ../department_files
+# 从 hotline_files 导入通用部门文档
+python -m scripts.ingest_department_files --base ../hotline_files
 
 # 测试
 pytest
 ```
 
-## 关键设计说明
+## 通用问答设计说明
 
 1. **Harness 轻量编排**：Agent 走固定 DAG（Intent→Rewrite→Retrieve→Answer→Verify），
    不依赖 LangChain/AutoGen，输入输出结构化、可调试。

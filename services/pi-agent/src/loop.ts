@@ -6,7 +6,7 @@ import type { AgentTool } from "@earendil-works/pi-agent-core";
 import type { Config } from "./config.js";
 import { runAgentJson, type AgentRuntime } from "./agents.js";
 
-const LOOP_PROMPT = `你是"文枢"系统的 Loop 进化智能体（反馈驱动的自优化循环）。
+const LOOP_PROMPT = `你是"12345 热线政策助手"系统的 Loop 进化智能体（反馈驱动的自优化循环）。
 
 按以下步骤执行：
 1. 调用 list_pending_feedback 工具读取待处理反馈。

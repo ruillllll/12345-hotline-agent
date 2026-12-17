@@ -1,4 +1,4 @@
-# 部门 Agent 模板化示例（教务处）。
+# 部门 Agent 模板化示例（政务服务）。
 # 每部门独立 Deployment + HPA，按 QPS 自动伸缩（热门部门 maxReplicas 可到 20）。
 apiVersion: v1
 kind: Service
@@ -46,7 +46,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: agent
-          image: school-doc-agent:v1.0
+          image: hotline-policy-agent:v1.0
           ports:
             - containerPort: 8000
           env:
@@ -108,7 +108,7 @@ spec:
     kind: Deployment
     name: dept-agent-jwc
   minReplicas: 2
-  maxReplicas: 20   # 教务处峰值扩容到 20 个 Pod
+  maxReplicas: 20   # 政务服务峰值扩容到 20 个 Pod
   metrics:
     - type: Pods
       pods:

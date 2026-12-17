@@ -1,4 +1,4 @@
-# 文枢 pi 智能体服务（Node + TypeScript）
+# 12345 热线政策助手 pi 智能体服务（Node + TypeScript）
 FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json* ./

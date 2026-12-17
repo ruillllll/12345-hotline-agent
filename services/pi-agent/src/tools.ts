@@ -49,8 +49,8 @@ export function buildTools(config: Config): AgentTool[] {
     },
     {
       name: "lookup_calendar",
-      label: "查询校历",
-      description: "查询当前学期校历（开学/放假/选课周等时间节点）。",
+      label: "查询办事日历",
+      description: "查询政务办事日历（办理时间、节假日等时间节点）。",
       parameters: Type.Object({}),
       execute: async () => {
         const data = await getCalendar(config);

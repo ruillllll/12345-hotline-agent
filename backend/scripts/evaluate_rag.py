@@ -1,7 +1,7 @@
-"""在真实部门文档问答集上评估检索与答案质量。
+"""在部门文档问答集上评估检索与答案质量。
 
 指标：Recall@5、MRR、引用正确率、答案一致性（标准答案关键点覆盖率）。
-默认评估已入库的数据；可先运行 ingest_department_files.py 导入仓库样例文档。
+仓库默认题集配套 evaluation/hotline_examples 下的模拟文档。真实评测使用 --dataset 指定对应题集。
 """
 from __future__ import annotations
 

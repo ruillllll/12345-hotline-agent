@@ -1,12 +1,16 @@
 import type { SVGProps } from "react";
 
 export type IconName =
-  | "spark" | "chat" | "grid" | "building" | "review" | "loop" | "brain"
+  | "person" | "lock" | "eye" | "eyeOff" | "spark" | "chat" | "grid" | "building" | "review" | "loop" | "brain"
   | "agent" | "logout" | "plus" | "menu" | "send" | "copy" | "trash"
   | "check" | "shield" | "file" | "database" | "activity" | "memory"
   | "refresh" | "arrow" | "search" | "upload" | "clock" | "layers";
 
 const paths: Record<IconName, React.ReactNode> = {
+  person: <><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></>,
+  lock: <><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></>,
+  eye: <><path d="M2 12S5 5 12 5s10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+  eyeOff: <><path d="m3 3 18 18M10 5c8-1 12 7 12 7a18 18 0 0 1-3 4m-3 2c-8 4-14-6-14-6a18 18 0 0 1 4-5m3 3a3 3 0 0 0 4 4"/></>,
   spark: <><path d="M12 3l1.4 4.1L17.5 8.5l-4.1 1.4L12 14l-1.4-4.1-4.1-1.4 4.1-1.4L12 3Z"/><path d="m18 14 .8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14Z"/></>,
   chat: <><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"/><path d="M8 9h8M8 13h5"/></>,
   grid: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,

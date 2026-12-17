@@ -1,4 +1,4 @@
-# 文枢 · 全栈编排（MongoDB + Redis + Python 后端 + pi 智能体服务 + Next.js 前端）
+# 12345 热线政策助手 · 全栈编排（MongoDB + Redis + Python 后端 + pi 智能体服务 + Next.js 前端）
 # 用法：docker compose up --build
 name: wenshu
 
@@ -64,7 +64,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./department_files:/app/department_files:ro
+      - ./hotline_files:/app/department_files:ro
       - upload_data:/data/uploads
 
   worker:

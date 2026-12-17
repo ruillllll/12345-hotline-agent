@@ -143,6 +143,7 @@ def build_container(settings: Optional[Settings] = None) -> Container:
             sessions=session_store, memory_ttl=settings.memory_session_ttl_seconds,
             pi_runtime=pi_runtime if pi_runtime.enabled else None,
             policy_ingest=PolicyIngest(store, candidates, policy_embeddings),
+            strict_model=settings.gov12345_strict_model,
             harness_timeout=settings.gov12345_harness_timeout, pi_step_timeout=settings.gov12345_pi_step_timeout,
         )
 

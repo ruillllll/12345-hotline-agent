@@ -14,7 +14,7 @@ async def test_legacy_memory_migration_is_idempotent(fresh_container):
     })
     await c.store.upsert("dept_memory", {
         "_id": "dept_jwc", "dept_id": "dept_jwc",
-        "faqs": [{"_id": "faq1", "question": "退课？", "answer": "第八周"}],
+        "faqs": [{"_id": "faq1", "question": "补办？", "answer": "第八周"}],
     })
     first = await migrate(c)
     second = await migrate(c)

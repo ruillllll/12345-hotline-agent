@@ -9,7 +9,10 @@ from fastapi.routing import APIRoute
 
 from app.api.deps import require_user
 from app.gov12345.loop import Cause
-from app.gov12345.workbench import DeskError, EditDraft, FeedbackBody, Followup, RequestFields, Revision, Start, Workbench
+from app.gov12345.workbench import (
+    DeskError, EditDraft, FeedbackBody, Followup, RequestFields, Revision, SignalBody, Start, Workbench,
+)
+
 
 class PrivateValidationRoute(APIRoute):
     def get_route_handler(self):
@@ -83,6 +86,11 @@ async def feedback(case_id: str, body: FeedbackBody, desk: Desk, actor: Actor):
     return await _call(desk.feedback(actor["id"], case_id, body))
 
 
+@router.post("/interactions/{case_id}/signals")
+async def signals(case_id: str, body: SignalBody, desk: Desk, actor: Actor):
+    return await _call(desk.signal(actor["id"], case_id, body))
+
+
 @router.post("/interactions/{case_id}/{operation}")
 async def transition(
     case_id: str, operation: Literal["draft", "confirm", "submit"], body: Revision, desk: Desk, actor: Actor,
@@ -123,4 +131,5 @@ async def release(assignment_id: str, body: Release, desk: Desk, actor: Actor):
 @router.get("/strategies/{assignment_id}/metrics/{version}")
 async def metrics(assignment_id: str, version: int, desk: Desk, actor: Actor):
     query = await _call(desk.strategy_query(actor["id"], assignment_id))
-    return await desk.loop.metrics(query, version)
+    stats = await desk.loop.metrics(query, version)
+    return {**stats, "signals": await desk.loop.signal_counts(query, version)}

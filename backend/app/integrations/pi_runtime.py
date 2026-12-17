@@ -71,11 +71,15 @@ class PiAgentRuntimeClient:
             if not isinstance(data, dict):
                 raise ValueError("pi response data must be a JSON object")
             metrics.PI_AGENT_EXECUTION.labels(agent=agent_type, status="success").inc()
-            return data.get("output")
+            return self._output(data)
         except (httpx.HTTPError, ValueError, TypeError) as exc:
             metrics.PI_AGENT_EXECUTION.labels(agent=agent_type, status="fallback").inc()
             logger.warning("pi runtime %s 调用失败，回退 Python Agent: %s", agent_type, exc)
             return None
+
+    def _output(self, data: dict) -> Any:
+        """Allow a request-scoped evaluator to read provider usage without logging prompts."""
+        return data.get("output")
 
     async def run_json(self, agent_type: AgentType, system_prompt: str, prompt: str, **kwargs: Any) -> Any | None:
         return await self.run(agent_type, system_prompt, prompt, output_mode="json", **kwargs)

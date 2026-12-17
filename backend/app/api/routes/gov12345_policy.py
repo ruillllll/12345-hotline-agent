@@ -2,13 +2,16 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+import asyncio
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, ConfigDict
 
 from app.api.deps import require_user
 from app.api.routes.gov12345 import PrivateValidationRoute
 from app.gov12345.access import ScopeCode
 from app.gov12345.policy_ingest import IngestError, PolicyIngest, PolicyManifest
+from app.gov12345.policy_upload import MAX_UPLOAD_BYTES, preview_document
 
 router = APIRouter(prefix="/gov12345/policies", tags=["gov12345"], route_class=PrivateValidationRoute)
 
@@ -40,6 +43,33 @@ async def _call(result):
         return await result
     except IngestError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.detail) from None
+
+
+@router.get("/manage/assignments")
+async def management_assignments(actor: Actor, ingress: Ingress):
+    return await _call(ingress.management_assignments(actor["id"]))
+
+
+@router.post("/preview")
+async def preview(
+    request: Request, actor: Actor, ingress: Ingress,
+    assignment_id: Annotated[ScopeCode, Form()], file: Annotated[UploadFile, File()],
+):
+    try:
+        await ingress.authorize_preview(actor["id"], assignment_id)
+        content = await file.read(MAX_UPLOAD_BYTES + 1)
+        settings = getattr(request.app.state.container, "settings", None)
+        catalog = getattr(settings, "gov12345_policy_upload_catalog", "")
+        return await asyncio.to_thread(preview_document, file.filename or "", content, catalog)
+    except IngestError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from None
+    finally:
+        await file.close()
+
+
+@router.get("/intake")
+async def list_intake(assignment_id: ScopeCode, actor: Actor, ingress: Ingress):
+    return await _call(ingress.list_intake(actor["id"], assignment_id))
 
 
 @router.post("/intake", status_code=202)

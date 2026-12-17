@@ -15,6 +15,7 @@ from .access import Action, DataClass, allows
 from .adaptation import validated_payload
 from .models import RoutingRule
 from .pi_support import GovPiSteps
+from .grounded_pi import GroundedPiSteps, is_procedure_question
 from .policy_facts import PolicyQuery, PolicyReference
 from .policy_search import PolicyAnswer, PolicyQA
 from .privacy import contains_personal_text, redact
@@ -90,11 +91,13 @@ def apply_guard(result: HarnessResult, effect: Optional[str], strategy_payload: 
 class GovHarness:
     def __init__(
         self, qa: PolicyQA, timeout: float = 8.0, *,
-        pi_runtime: PiAgentRuntimeClient | None = None, pi_step_timeout: float = 1.5,
+        pi_runtime: PiAgentRuntimeClient | None = None, pi_step_timeout: float = 1.5, strict_model: bool = False,
     ) -> None:
         self.qa = qa
         self.timeout = timeout
-        self.pi = GovPiSteps(pi_runtime, pi_step_timeout) if pi_runtime is not None else None
+        self.strict_model = strict_model
+        self.pi = (GroundedPiSteps(pi_runtime, pi_step_timeout) if strict_model else
+                   GovPiSteps(pi_runtime, pi_step_timeout) if pi_runtime is not None else None)
 
     async def run(
         self, text: str, query: PolicyQuery, *, limit: int = 5, effect: Optional[str] = None,
@@ -125,7 +128,9 @@ class GovHarness:
             return self._finish(intent, "human", "compliance", "请由坐席在授权范围内人工核实。", stages)
         if intent in {"out_of_scope", "chitchat"}:
             return self._finish(intent, "human", intent, "请由坐席核对适用渠道。", stages)
-        if intent in {"complaint", "report", "help", "suggestion", "praise"}:
+        ticket = intent in {"complaint", "report", "help", "suggestion", "praise"}
+        clarify = self.strict_model and intent in {"complaint", "help"} and is_procedure_question(text)
+        if ticket and not clarify:
             stages.append("RouteOrTicketDraft")
             route = await self.route(query)
             return self._finish(intent, "draft", "operator_review", "请由坐席核对并确认工单草稿。", stages, route=route)
@@ -133,8 +138,21 @@ class GovHarness:
             return await self._followup(query, stages, followup_refs)
         text = redact(text)
         pi = self.pi if self.pi and not contains_personal_text(text) else None
+        if self.strict_model and pi is None:
+            return self._finish(intent, "human", "compliance", "请去除个人信息后再咨询，或由坐席人工核实。", stages)
         if pi is not None:
             suggestion = await pi.intent(text)
+            if self.strict_model:
+                if suggestion == "record":
+                    return self._finish("policy", "human", "no_evidence", (
+                        "公开政策无法确认这项具体结果。请由坐席核对业务记录或向主管部门核实。"
+                    ), stages)
+                if ticket and suggestion not in {"guide", "policy"}:
+                    stages.append("RouteOrTicketDraft")
+                    route = await self.route(query)
+                    return self._finish(intent, "draft", "operator_review", "请由坐席核对并确认工单草稿。", stages, route=route)
+                if suggestion not in {"guide", "policy"}:
+                    return self._finish(intent, "human", "low_confidence", "事项尚不明确，请由坐席补问。", stages)
             if suggestion is not None:
                 intent, confidence = suggestion, 0.8
         if confidence < 0.6:
@@ -151,10 +169,14 @@ class GovHarness:
             rewritten = replace(rewritten, queries=tuple(dict.fromkeys((*rewritten.queries[:2], variant, *other))))
             applied = effect
         stages.append("Retrieval")
-        retrieved = await self.qa.retriever.retrieve(text, query, limit, rewritten=rewritten)
+        # Extra candidates are internal. The original limit still bounds the displayed citations.
+        depth = max(limit, 16) if self.strict_model else limit
+        retrieved = await self.qa.retriever.retrieve(text, query, depth, rewritten=rewritten)
         stages.append("Answer")
         answer = self.qa.answer_retrieval(retrieved)
-        if pi is not None:
+        if self.strict_model:
+            answer = await pi.answer(text, answer, limit=limit)
+        elif pi is not None:
             answer = await pi.answer(text, answer)
         stages.append("Verify")
         if not answer.citations:

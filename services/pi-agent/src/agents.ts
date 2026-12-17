@@ -3,9 +3,7 @@
  * 每个 Agent 是一个 pi Agent 实例：systemPrompt + tools + agent loop（模型自主决定调用工具）。
  */
 import { Agent, type AgentTool } from "@earendil-works/pi-agent-core";
-import type { Model } from "@earendil-works/pi-ai";
-import { buildTools } from "./tools.js";
-import type { Config } from "./config.js";
+import type { Model, Usage } from "@earendil-works/pi-ai";
 
 export interface AgentRuntime {
   model: Model<"openai-completions">;
@@ -21,15 +19,37 @@ export interface AgentExecutionResult {
   output: string | unknown;
   outputMode: "text" | "json";
   latencyMs: number;
+  model: string;
+  usage: Pick<Usage, "input" | "output" | "totalTokens"> | null;
 }
 
-/** 运行一个 pi Agent，收集最终文本输出（累积流式 text_delta）。 */
-export async function runAgent(
+/** Only affect bounded, tool-free DeepSeek JSON turns. Leave general tool loops untouched. */
+function boundedJsonPayload(payload: unknown): unknown {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    throw new Error("模型请求格式异常");
+  }
+  const body = { ...payload } as Record<string, unknown>;
+  for (const key of ["tools", "tool_choice", "parallel_tool_calls", "reasoning_effort", "max_completion_tokens"]) {
+    delete body[key];
+  }
+  return {
+    ...body,
+    thinking: { type: "disabled" },
+    temperature: 0,
+    max_tokens: 1024,
+    stream_options: { include_usage: true },
+  };
+}
+
+async function collectAgent(
   runtime: AgentRuntime,
   systemPrompt: string,
   prompt: string,
-  tools: AgentTool[] = [],
-): Promise<string> {
+  tools: AgentTool[],
+  boundedJson = false,
+  signal?: AbortSignal,
+) {
+  signal?.throwIfAborted();
   const agent = new Agent({
     initialState: {
       systemPrompt,
@@ -37,10 +57,31 @@ export async function runAgent(
       tools,
     },
     streamFn: runtime.streamFn,
+    onPayload: boundedJson && tools.length === 0 && runtime.model.provider === "deepseek"
+      ? boundedJsonPayload : undefined,
   });
 
   let text = "";
+  let model = runtime.model.id;
+  let completed = false;
+  let incompleteUsage = false;
+  const usage = { input: 0, output: 0, totalTokens: 0 };
   const unsubscribe = agent.subscribe((event) => {
+    if (event.type === "message_end" && event.message.role === "assistant") {
+      const message = event.message;
+      model = message.responseModel || message.model || model;
+      completed = message.stopReason === "stop";
+      const counts = message.usage;
+      // pi initializes absent usage to zero. Don't present it as a measured statistic.
+      if (!counts || counts.totalTokens <= 0 || ![counts.input, counts.output, counts.totalTokens]
+        .every(value => Number.isSafeInteger(value) && value >= 0)) {
+        incompleteUsage = true;
+      } else {
+        usage.input += counts.input;
+        usage.output += counts.output;
+        usage.totalTokens += counts.totalTokens;
+      }
+    }
     if (
       event.type === "message_update" &&
       event.assistantMessageEvent.type === "text_delta"
@@ -49,13 +90,28 @@ export async function runAgent(
     }
   });
 
-  await agent.prompt(prompt);
-  unsubscribe();
-  const result = text.trim();
-  if (!result && agent.state.errorMessage) {
-    throw new Error(`agent 出错: ${agent.state.errorMessage}`);
+  const abort = () => agent.abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  try {
+    await agent.prompt(prompt);
+  } finally {
+    signal?.removeEventListener("abort", abort);
+    unsubscribe();
   }
-  return result;
+  const result = text.trim();
+  if (!result || !completed || agent.state.errorMessage || signal?.aborted) {
+    throw new Error("模型未返回完整答复");
+  }
+  return { text: result, model, usage: incompleteUsage ? null : usage };
+}
+
+export async function runAgent(
+  runtime: AgentRuntime,
+  systemPrompt: string,
+  prompt: string,
+  tools: AgentTool[] = [],
+): Promise<string> {
+  return (await collectAgent(runtime, systemPrompt, prompt, tools)).text;
 }
 
 /** 运行并解析 JSON 输出（容忍代码块围栏）。 */
@@ -80,13 +136,15 @@ export async function executeAgent(
   prompt: string,
   outputMode: "text" | "json",
   allowedTools: string[] = [],
+  signal?: AbortSignal,
 ): Promise<AgentExecutionResult> {
   const started = Date.now();
   const tools = runtime.tools.filter((tool) => allowedTools.includes(tool.name));
-  const output = outputMode === "json"
-    ? await runAgentJson(runtime, systemPrompt, prompt, tools)
-    : await runAgent(runtime, systemPrompt, prompt, tools);
-  return { agentType, output, outputMode, latencyMs: Date.now() - started };
+  const { text, model, usage } = await collectAgent(
+    runtime, systemPrompt, prompt, tools, outputMode === "json" && agentType !== "reflect", signal,
+  );
+  const output = outputMode === "json" ? extractJson(text) : text;
+  return { agentType, output, outputMode, latencyMs: Date.now() - started, model, usage };
 }
 
 export function extractJson(text: string): unknown {
@@ -99,16 +157,20 @@ export function extractJson(text: string): unknown {
   );
   const end = Math.max(s.lastIndexOf("}"), s.lastIndexOf("]"));
   if (start < 0 || end < 0 || end <= start) {
-    throw new Error(`无法解析 JSON: ${s.slice(0, 200)}`);
+    throw new Error("模型未返回 JSON");
   }
-  return JSON.parse(s.slice(start, end + 1));
+  try {
+    return JSON.parse(s.slice(start, end + 1));
+  } catch {
+    throw new Error("模型 JSON 不完整");
+  }
 }
 
 // ---------------------------------------------------------------------------
 // 各 Agent 的 systemPrompt
 // ---------------------------------------------------------------------------
 
-export const INTENT_PROMPT = `你是"文枢"制度问答系统的意图识别智能体。
+export const INTENT_PROMPT = `你是12345 热线政策问答系统的意图识别智能体。
 先调用 list_departments 工具获取有效部门 id，再判断用户问题的意图类型、涉及部门、用户身份、是否需要跨部门协同。
 最终只输出 JSON（不要多余解释）：
 {"type":"regulation_consult|process_guide|deadline_query|complaint|chitchat|other","depts":["dept_id"],"user_role":"student|teacher|admin","entities":{},"needs_cross_dept":false,"confidence":0.0}`;
@@ -117,11 +179,11 @@ export const REWRITER_PROMPT = `你是查询改写智能体。将用户问题改
 可调用 get_glossary 工具获取术语表。最终只输出 JSON：
 {"queries":["query1","query2"]}`;
 
-export const ANSWER_PROMPT = `你是学校制度咨询助手"文枢"。基于给定的制度条款回答用户问题。
+export const ANSWER_PROMPT = `你是12345 热线政策助手。基于给定的政策条款回答用户问题。
 【必须遵守的规则】
 - 所有回答必须附带来源条款引用（以 [来源N] 形式标注）。
 - 只依据条款回答，不得编造；条款中无明确答案时必须说"根据现有制度文件未找到明确规定"。
-- 涉及截止时间/日期的问题，可调用 lookup_calendar 工具查询校历。
+- 涉及截止时间/日期的问题，可调用 lookup_calendar 工具查询办事日历。
 - 若给定条款不足以回答，可调用 retrieve_documents 工具补充检索。
 
 【参考条款】

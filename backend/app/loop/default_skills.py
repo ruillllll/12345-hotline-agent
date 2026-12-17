@@ -29,20 +29,20 @@ DEFAULT_SKILLS: list[dict[str, Any]] = [
             "type": "workflow",
             "steps": [
                 {"step": 1, "action": "extract_entity", "params": {"entity": "matter"}},
-                {"step": 2, "action": "retrieve", "params": {"query": "{matter} 预警 避险 应急电话 校园安全", "top_k": 8}},
+                {"step": 2, "action": "retrieve", "params": {"query": "{matter} 预警 避险 应急电话 公共安全", "top_k": 8}},
                 {"step": 3, "action": "generate", "params": {"template": "风险-行动-求助清单"}},
             ],
         },
         "unique_rules": ["涉及应急电话、开放时间和响应等级时必须逐字核对来源，不得补全原文未提供的信息。"],
-        "rubric_rules": ["答案至少覆盖出行、楼宇/实验室和遇险求助三个维度，并为关键行动附来源。"],
+        "rubric_rules": ["答案至少覆盖出行、楼宇/公共场所和遇险求助三个维度，并为关键行动附来源。"],
     },
     {
         "_id": "skill_dept_zfxy_procedure_seed",
-        "name": "校园事项步骤导航",
-        "description": "把心理测评、行李寄存等操作说明整理为有先后顺序、带条件和来源的办事步骤。",
+        "name": "政务事项步骤导航",
+        "description": "把消费投诉、营业执照申办等操作说明整理为有先后顺序、带条件和来源的办事步骤。",
         "dept_id": "dept_zfxy", "scope": "department",
         "trigger": {
-            "intent_patterns": ["心理测评", "行李寄存", "操作说明", "怎么办理", "具体步骤"],
+            "intent_patterns": ["消费投诉", "营业执照申办", "操作说明", "怎么办理", "具体步骤"],
             "entities_required": ["matter"], "confidence_threshold": 0.72,
         },
         "action": {
@@ -58,11 +58,11 @@ DEFAULT_SKILLS: list[dict[str, Any]] = [
     },
     {
         "_id": "skill_academic_deadline_seed",
-        "name": "学术节点与截止日期核验",
-        "description": "对开题、答辩、截止日期类问题同步扩大时间证据召回，并要求区分文件日期和事项日期。",
+        "name": "办理节点与截止日期核验",
+        "description": "对申请、公示、截止日期类问题同步扩大时间证据召回，并要求区分文件日期和事项日期。",
         "dept_id": "", "scope": "global",
         "trigger": {
-            "intent_patterns": ["开题", "答辩", "截止", "什么时候", "最晚"],
+            "intent_patterns": ["申请", "公示", "截止", "什么时候", "最晚"],
             "entities_required": ["matter"], "confidence_threshold": 0.78,
         },
         "action": {
@@ -73,8 +73,8 @@ DEFAULT_SKILLS: list[dict[str, Any]] = [
                 {"step": 3, "action": "generate", "params": {"template": "时间节点核验表"}},
             ],
         },
-        "unique_rules": ["明确区分通知发布时间、材料提交截止时间、答辩时间和适用对象。"],
-        "rubric_rules": ["制度与校历冲突时以当前 active 制度原文为事实依据，并提示人工确认。"],
+        "unique_rules": ["明确区分通知发布时间、材料提交截止时间、公示时间和适用对象。"],
+        "rubric_rules": ["制度与办事日历冲突时以当前 active 制度原文为事实依据，并提示人工确认。"],
     },
 ]
 

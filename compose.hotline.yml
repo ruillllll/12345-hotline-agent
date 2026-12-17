@@ -1,0 +1,83 @@
+# 本机热线工作台。沿用已有的 gov12345-local 数据卷，只向本机开放前端。
+name: gov12345-local
+
+services:
+  mongodb:
+    container_name: gov12345-local-mongodb
+    ports: !reset []
+  redis:
+    container_name: gov12345-local-redis
+    ports: !reset []
+  milvus:
+    image: milvusdb/milvus:v2.6.26
+    container_name: gov12345-local-milvus
+    restart: unless-stopped
+    command: ["milvus", "run", "standalone"]
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      COMMON_STORAGETYPE: local
+      DEPLOY_MODE: STANDALONE
+    volumes:
+      - milvus_data:/var/lib/milvus
+      - ./data/milvus/embedEtcd.yaml:/milvus/configs/embedEtcd.yaml:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9091/healthz"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 20s
+  backend:
+    image: gov12345-local-backend:latest
+    container_name: gov12345-local-backend
+    ports: !reset []
+    env_file: !override
+      - .env.local
+    environment:
+      GOV12345_STRICT_MODEL: ${GOV12345_STRICT_MODEL:-false}
+      GOV12345_HARNESS_TIMEOUT: ${GOV12345_HARNESS_TIMEOUT:-8}
+      GOV12345_PI_STEP_TIMEOUT: ${GOV12345_PI_STEP_TIMEOUT:-1.5}
+      GOV12345_POLICY_UPLOAD_CATALOG: /app/policy-prefill.json
+    volumes:
+      - ./data/policy-prefill.json:/app/policy-prefill.json:ro
+    depends_on:
+      milvus:
+        condition: service_healthy
+  worker:
+    image: gov12345-local-worker:latest
+    container_name: gov12345-local-worker
+    env_file: !override
+      - .env.local
+  pi-agent:
+    image: gov12345-local-pi-agent:latest
+    container_name: gov12345-local-pi-agent
+    ports: !reset []
+    env_file: !override
+      - .env.local
+      - path: ./data/pi-runtime.env
+        required: false
+  web:
+    image: gov12345-local-web:latest
+    container_name: gov12345-local-web
+    environment:
+      WENSHU_LOCAL_DEMO_ACCOUNTS_FILE: /run/secrets/gov12345-local-demo-accounts.json
+    ports: !override
+      - "127.0.0.1:12345:3000"
+    volumes:
+      - type: bind
+        source: ./data/demo-accounts.json
+        target: /run/secrets/gov12345-local-demo-accounts.json
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  mongodb_data:
+    name: gov12345_local_mongodb_data
+  redis_data:
+    name: gov12345_local_redis_data
+  upload_data:
+    name: gov12345_local_upload_data
+  milvus_data:
+    name: gov12345_local_milvus_data

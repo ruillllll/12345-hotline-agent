@@ -23,7 +23,7 @@ export default function () {
   const dept = __ENV.DEPT_ID || 'dept_jwc';
   const token = __ENV.INTERNAL_API_TOKEN || '';
   const response = http.post(`${base}/api/v1/internal/dept/answer`, JSON.stringify({
-    query: '研究生开题报告的字数要求是多少？', dept_id: dept,
+    query: '办件进度查询需要哪些信息？', dept_id: dept,
     session_id: `load-${__VU}-${__ITER}`, user_id: 'loadtest',
   }), { headers: { 'Content-Type': 'application/json', 'X-Internal-Token': token } });
   check(response, { 'status 200': (r) => r.status === 200 });

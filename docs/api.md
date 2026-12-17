@@ -1,8 +1,26 @@
-# REST API 说明
+# 12345 热线政策助手 REST API
 
 后端默认监听 `http://localhost:8000`，交互式文档见 `/docs`（Swagger UI）。
 
-## 通用约定
+## 热线问答与政策管理
+
+先通过 `POST /api/v1/auth/login` 登录，取响应中的 `data.token`，后续请求携带 `Authorization: Bearer <token>`。以下路径均以 `/api/v1/gov12345` 为前缀，成功时直接返回对象或数组，失败时查看 HTTP 状态码及 `detail`。受理范围由服务端授权决定。
+
+| 方法 | 路径 | 用途 |
+|---|---|---|
+| GET | `/assignments` | 获取当前坐席可受理的事项。 |
+| POST | `/interactions` | 提交 `assignment_id` 和 `text`。连续追问时带上上一轮返回的 `session_id`。 |
+| GET | `/interactions/{case_id}/evidence` | 重新核验可见原文和引用。 |
+| GET | `/policies/manage/assignments` | 返回管理事项、`can_submit`、`can_review` 和索引配置状态。 |
+| POST | `/policies/preview` | 以 multipart 发送 `assignment_id` 和 `file`，解析并预览原文。 |
+| POST | `/policies/intake` | 提交核对后的 `PolicyManifest`，进入待审核队列。 |
+| GET | `/policies/intake`、`/policies/intake/{version_id}` | 用 `assignment_id` 查询提交记录或某个版本的详情。 |
+| POST | `/policies/intake/{version_id}/review` | 由另一位授权人员审核。 |
+| POST | `/policies/intake/{version_id}/publish` | 发布已通过独立审核的版本。 |
+
+完整示例见[政策管理联调](gov12345-live.md#从审核到可查询的接口)。[工单与策略接口](gov12345-acceptance.md#交付与接口)使用相同前缀与事项授权。
+
+## 登录及通用问答约定
 
 - 前缀：`/api/v1`
 - 返回结构：`{"code": 0, "message": "ok", "data": ...}`；错误 `code != 0`。
@@ -12,11 +30,11 @@
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | `/api/v1/auth/login` | 登录，返回 `{token, user}`；账号 `student/student123`、`admin/admin123` |
+| POST | `/api/v1/auth/login` | 登录后从 `data` 读取 `token` 和 `user` |
 | GET | `/api/v1/auth/me` | 当前登录用户 |
 | GET | `/api/v1/auth/users` | 用户列表（管理员） |
 
-## 管理端（管理员）接口
+## 通用管理端（管理员）接口
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -36,7 +54,7 @@
 > 当某部门累计正确率 ≥ `REVIEW_ACCURACY_THRESHOLD` 且样本 ≥ `REVIEW_MIN_SAMPLES` 时，该部门自动进入
 > `human_out_of_loop`，未抽中的文档自动通过，同时保留抽检和错误回退。
 
-> 部门管理员数据隔离：`dept_id` 非空的管理员（如 `jwc_admin`）调用管理端接口时只能看到/操作本部门的
+> 部门管理员数据隔离：`dept_id` 非空的管理员调用管理端接口时只能看到/操作本部门的
 > 部门、文档、Skill、Hooks/Rules、审核单；跨部门访问返回 403。系统管理员（`admin`，`dept_id` 为空）看全部。
 
 ## 接口列表
@@ -59,7 +77,7 @@
 
 ```json
 {
-  "query": "退课截止时间是第几周？",
+  "query": "这项补贴的申请截止日期是什么时候？",
   "session_id": "uuid",
   "dept_ids": null
 }
@@ -67,7 +85,7 @@
 
 `user_id` 只从 Bearer Token 获取；客户端提交的身份字段不会被接受。会话读取和删除同时校验所有权。
 
-> 学生端不再手动选部门：`dept_ids` 传 `null`，后端由 **DeptRouter（自动部门路由 Agent）** 将问题匹配到最符合的部门。
+> 通用问答中，`dept_ids` 传 `null` 时，由后端的 **DeptRouter（自动部门路由 Agent）** 匹配部门。
 > 响应新增 `route` 字段：`{dept_ids, dept_names, matched_by(keyword|llm|all), confidence, reasons}`，供前端展示「自动路由到 XX 部门」。
 
 ### 文档入库
@@ -133,7 +151,7 @@
 | POST | `/api/v1/internal/retrieve` | 混合检索，返回 chunk（含 doc_title） |
 | POST | `/api/v1/internal/dept/answer` | 部门 Agent 专用问答；强制请求 dept_id 与实例 `DEPT_ID` 一致 |
 | GET | `/api/v1/internal/departments` | 部门列表 |
-| GET | `/api/v1/internal/calendar` | 校历（全局记忆） |
+| GET | `/api/v1/internal/calendar` | 办事日历（全局记忆） |
 | GET | `/api/v1/internal/glossary` | 术语表 |
 | POST | `/api/v1/internal/feedback` | 提交反馈 |
 | GET | `/api/v1/internal/feedback/pending` | 待处理反馈 |

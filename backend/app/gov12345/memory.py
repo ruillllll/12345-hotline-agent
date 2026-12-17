@@ -84,6 +84,7 @@ class GovMemory:
         self.facts = facts
         self.sessions = sessions
         self.ttl = min(SESSION_TTL, max(1, ttl))
+        self.context_builder = MemoryContextBuilder(self)
 
     @staticmethod
     def _scope(actor: str, query: PolicyQuery) -> dict:
@@ -152,55 +153,9 @@ class GovMemory:
         self, actor: str, session: str, query: PolicyQuery, token_budget: int = 96,
         *, assignment_id: Optional[str] = None, load_followup: bool = False,
     ) -> GovMemoryContext:
-        if token_budget <= 0 or not allows(query.grants, Action.READ, query.scope, PUBLIC):
-            return GovMemoryContext()
-        scope = self._scope(actor, query)
-        state = await self._session_state(actor, session, assignment_id, query)
-        rows = await self.facts.store.find(MEMORY, scope)
-        hints: list[str] = []
-        refs: list[tuple[int, PolicyReference]] = []
-        now = datetime.now(timezone.utc)
-        for row in sorted(rows, key=lambda item: item.get("created_at", ""), reverse=True):
-            try:
-                labels = frozenset(DataClass(label) for label in row["data_classes"])
-                expires = row["expires_at"]
-                if isinstance(expires, str):
-                    expires = datetime.fromisoformat(expires)
-                if expires.tzinfo is None:
-                    expires = expires.replace(tzinfo=timezone.utc)
-                if expires <= now or not allows(query.grants, Action.READ, query.scope, labels):
-                    continue
-                kind, value = row["kind"], row["value"]
-                if row["authority"] == "approved" and value in _VALUES.get(kind, ()):
-                    hints.append(value)
-                elif kind == "episode" and row["authority"] == "system" and value in _INTENT_VALUES:
-                    hints.append(value)
-                elif kind == "organization" and row["authority"] == "official":
-                    reference = PolicyReference.model_validate(value)
-                    checked = await self.facts.verify_citation(reference, query)
-                    if checked.evidence:
-                        refs.append((_AUTHORITY[checked.evidence.policy.level], reference))
-            except (AttributeError, KeyError, ValueError, TypeError, ValidationError):
-                continue
-        if state and state.get("intent") in _INTENT_VALUES:
-            hints.append(state["intent"])
-        # 对可生成的 ASCII 标识按 UTF-8 字节计费，保守限制上下文预算。
-        unique = dict.fromkeys(hints)
-        ordered = sorted(unique, key=lambda value: (value not in _VALUES["semantic"], value not in _VALUES["procedure"]))
-        kept: list[str] = []
-        references: list[PolicyReference] = []
-        for hint in ordered:
-            cost = len(hint.encode("utf-8")) + 2
-            if cost <= token_budget:
-                kept.append(hint)
-                token_budget -= cost
-        for _, ref in sorted(refs, key=lambda item: -item[0]):
-            cost = len(ref.model_dump_json().encode("utf-8")) + 2
-            if cost <= token_budget:
-                references.append(ref)
-                token_budget -= cost
-        followup = self._session_references(state) if load_followup and assignment_id else ()
-        return GovMemoryContext(tuple(kept), tuple(references), followup)
+        return await self.context_builder.build(
+            actor, session, query, token_budget, assignment_id=assignment_id, load_followup=load_followup,
+        )
 
     async def _session_state(
         self, actor: str, session: str, assignment_id: Optional[str], query: PolicyQuery,
@@ -226,3 +181,64 @@ class GovMemory:
             return tuple(PolicyReference.model_validate(ref) for ref in raw)
         except ValidationError:
             return ()
+
+
+class MemoryContextBuilder:
+    """热线专用的权限与时效过滤。只返回受控提示和版本指针，不拼接自由文本。"""
+
+    def __init__(self, memory: GovMemory) -> None:
+        self.memory = memory
+
+    async def build(
+        self, actor: str, session: str, query: PolicyQuery, token_budget: int = 96,
+        *, assignment_id: Optional[str] = None, load_followup: bool = False,
+    ) -> GovMemoryContext:
+        if token_budget <= 0 or not allows(query.grants, Action.READ, query.scope, PUBLIC):
+            return GovMemoryContext()
+        scope = self.memory._scope(actor, query)
+        state = await self.memory._session_state(actor, session, assignment_id, query)
+        rows = await self.memory.facts.store.find(MEMORY, scope)
+        hints: list[str] = []
+        refs: list[tuple[int, PolicyReference]] = []
+        now = datetime.now(timezone.utc)
+        for row in sorted(rows, key=lambda item: item.get("created_at", ""), reverse=True):
+            try:
+                labels = frozenset(DataClass(label) for label in row["data_classes"])
+                expires = row["expires_at"]
+                if isinstance(expires, str):
+                    expires = datetime.fromisoformat(expires)
+                if expires.tzinfo is None:
+                    expires = expires.replace(tzinfo=timezone.utc)
+                if expires <= now or not allows(query.grants, Action.READ, query.scope, labels):
+                    continue
+                kind, value = row["kind"], row["value"]
+                if row["authority"] == "approved" and value in _VALUES.get(kind, ()):
+                    hints.append(value)
+                elif kind == "episode" and row["authority"] == "system" and value in _INTENT_VALUES:
+                    hints.append(value)
+                elif kind == "organization" and row["authority"] == "official":
+                    reference = PolicyReference.model_validate(value)
+                    checked = await self.memory.facts.verify_citation(reference, query)
+                    if checked.evidence:
+                        refs.append((_AUTHORITY[checked.evidence.policy.level], reference))
+            except (AttributeError, KeyError, ValueError, TypeError, ValidationError):
+                continue
+        if state and state.get("intent") in _INTENT_VALUES:
+            hints.append(state["intent"])
+        # 对可生成的 ASCII 标识按 UTF-8 字节计费，保守限制上下文预算。
+        unique = dict.fromkeys(hints)
+        ordered = sorted(unique, key=lambda value: (value not in _VALUES["semantic"], value not in _VALUES["procedure"]))
+        kept: list[str] = []
+        references: list[PolicyReference] = []
+        for hint in ordered:
+            cost = len(hint.encode("utf-8")) + 2
+            if cost <= token_budget:
+                kept.append(hint)
+                token_budget -= cost
+        for _, ref in sorted(refs, key=lambda item: -item[0]):
+            cost = len(ref.model_dump_json().encode("utf-8")) + 2
+            if cost <= token_budget:
+                references.append(ref)
+                token_budget -= cost
+        followup = self.memory._session_references(state) if load_followup and assignment_id else ()
+        return GovMemoryContext(tuple(kept), tuple(references), followup)

@@ -1,7 +1,7 @@
 [project]
 name = "wenshu-backend"
 version = "0.1.0"
-description = "文枢 · 跨部门文档处理与问答助手 后端"
+description = "12345 热线政策助手后端"
 requires-python = ">=3.9"
 dependencies = [
     "fastapi>=0.110",

@@ -1,0 +1,36 @@
+{
+  "mongo_database": "gov12345_eval_hl120_c191c7430d37_bge_27159ddc",
+  "milvus_collection": "gov12345_eval_hl120_c191c7430d37_bge_27159ddc",
+  "policies": 30,
+  "versions": 30,
+  "visible_clauses": 1268,
+  "vector_ids": 1268,
+  "approval_simulated": true,
+  "dataset_id": "7d839ea6de336fa8206b6e1bb372ab40efda4cdee0212d597ef81fc73eeed411",
+  "as_of": "2026-12-16",
+  "started_at": "2026-12-16T14:57:04.633904+00:00",
+  "embedding_provider": "BAAI/bge-small-zh-v1.5",
+  "dimension": 512,
+  "pi_enabled": false,
+  "model": {
+    "base_model": "BAAI/bge-small-zh-v1.5",
+    "device": "CPU",
+    "downloaded_utc": "2026-10-30T08:01:46.707137+00:00",
+    "file_sha256": {
+      "config.json": "d4193ead3a810fd694fa8a31d7fc72fbaebc0668b603e398734bf2f6538ff42f",
+      "onnx/model_int8.onnx": "b9837c19ce154ff0726d398ee77abbc03a7faf0476c6f93016c84e531be7ebb5",
+      "tokenizer.json": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+      "tokenizer_config.json": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a"
+    },
+    "max_length": 512,
+    "model": "Xenova/bge-small-zh-v1.5",
+    "pooling": "CLS_L2_normalized",
+    "precision": "int8_ONNX",
+    "query_instruction": "为这个句子生成表示以用于检索相关文章：",
+    "revision": "75c43b069aac4d136ba6bc1122f995fedcfd2781",
+    "source": "https://huggingface.co/Xenova/bge-small-zh-v1.5"
+  },
+  "vectors_sha256": "27159ddc71a7bf0a42ad97d604e6b7c69a7ebc50a6f7b99754e87d419d25efa1",
+  "embeddings_precomputed": true,
+  "finished_at": "2026-12-16T15:00:00.725885+00:00"
+}

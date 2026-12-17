@@ -1,13 +1,23 @@
-# 文枢前端（React + Next.js）
+# 12345 热线政策助手前端
 
 基于 Next.js 15（App Router）+ React 19 + TypeScript 的聊天界面，与后端（Python FastAPI）**前后端分离**。
 
-三种角色的完整页面操作流程、权限差异与核心概念说明见：[文枢前端页面使用指南](../design_files/文枢-前端页面使用指南.md)。
+## 演示与政策管理
 
-## 功能
+本机使用 `compose.hotline.yml` 配置时，在 [登录页](http://127.0.0.1:12345/) 使用授权账号登录。页面按账号分流，后端按当前事项核验操作权限。
 
-- 登录与角色分流：学生账号 → 问答页；管理员账号 → 管理后台
-- 学生问答：对话问答（`/api/v1/chat`）、引用来源展示、部门过滤、会话清空、健康状态
+| 本地账号 | 默认入口 | 操作 |
+|---|---|---|
+| `policy_admin` | [政策上传](http://127.0.0.1:12345/hotline/policies/upload) | 上传公开文件，确认来源、日期和条款，提交后等待独立审核。审核通过后发布。 |
+| `policy_reviewer` | [政策审核](http://127.0.0.1:12345/hotline/policies/review) | 核对官方原文与适用范围，通过或驳回同一事项的提交。 |
+| `hotline_operator` | [政策问答](http://127.0.0.1:12345/hotline/qa) | 选择受理事项，输入咨询，查看引用并在同一会话中追问。 |
+
+其他政务账号从[坐席工作台](http://127.0.0.1:12345/hotline)进入，可查看受理建议和工单草稿。[政策管理](http://127.0.0.1:12345/hotline/policies)按授权展示操作。
+详见[前端页面使用指南](../design_files/12345-前端页面使用指南.md)与[服务联调说明](../docs/gov12345-live.md)。
+
+## 通用问答与管理
+
+- 通用账号登录后按角色进入问答页或管理后台。通用问答调用 `/api/v1/chat`，支持查看引用、会话清空与服务状态。
 - 管理后台（`AdminDashboard`）：
   - 总览：Loop 渐进退出进度（人在环中/环上/环外）与阶段说明
   - 部门管理 · 文档入库：新建部门、上传文档、3.2 Pipeline 八阶段可视化
@@ -23,10 +33,10 @@
 ```
 web/
 ├── src/
-│   ├── app/                # App Router（layout / page / globals.css）
+│   ├── app/                # App Router，hotline/ 下有坐席工作台、qa 和 policies
 │   ├── components/         # Login / Chat / AdminDashboard + admin/ 各面板
 │   │   └── admin/          # Overview / Dept / Review / Loop / Insights / Agent
-│   └── lib/                # api.ts 类型与调用封装（含鉴权 token）
+│   └── lib/                # 登录分流、鉴权令牌与政策接口封装
 ├── scripts/                # 三角色浏览器烟测与 Loop 页面烟测
 ├── next.config.mjs         # rewrites 代理 + standalone 输出
 ├── Dockerfile

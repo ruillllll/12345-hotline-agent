@@ -1,6 +1,6 @@
 """鉴权：用户账号、口令哈希、无状态 HMAC Token。
 
-- 用户角色：student（学生，进问答页）/ admin（管理员，进部门管理与审核中心）。
+- 用户角色：student（咨询用户，进问答页）/ admin（管理员，进部门管理与审核中心）。
 - Token 格式：`<user_id>.<hexdigest>`，HMAC-SHA256 签名，服务端无状态校验。
 - 部门管理员：admin 账号可绑定 dept_id，未绑定则管理全部部门。
 """
@@ -23,10 +23,10 @@ logger = get_logger(__name__)
 
 # 种子账号（演示用；生产应由管理员创建并妥善保管）
 DEFAULT_USERS = [
-    {"username": "student", "password": "student123", "name": "张三（学生）", "role": "student", "dept_id": ""},
+    {"username": "student", "password": "student123", "name": "政策咨询员", "role": "student", "dept_id": ""},
     {"username": "admin", "password": "admin123", "name": "系统管理员", "role": "admin", "dept_id": ""},
-    {"username": "jwc_admin", "password": "admin123", "name": "教务处管理员", "role": "admin", "dept_id": "dept_jwc"},
-    {"username": "cwc_admin", "password": "admin123", "name": "财务处管理员", "role": "admin", "dept_id": "dept_cwc"},
+    {"username": "jwc_admin", "password": "admin123", "name": "政务服务管理员", "role": "admin", "dept_id": "dept_jwc"},
+    {"username": "cwc_admin", "password": "admin123", "name": "财政服务管理员", "role": "admin", "dept_id": "dept_cwc"},
 ]
 
 

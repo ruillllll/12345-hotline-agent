@@ -16,11 +16,11 @@ export default function AgentPanel({ data }: { data: import("@/lib/api").Dashboa
   return (
     <div>
       <h2 className={styles.title}>
-        部门子 Agent 可视化
-        <span className={styles.muted}>（每个部门独立 Agent 栈：Intent + Retrieval + Answer + Verifier）</span>
+        部门问答 Agent
+        <span className={styles.muted}>（意图识别 → 政策检索 → 答复生成 → 依据核验）</span>
       </h2>
       <div className={styles.muted} style={{ marginBottom: 16 }}>
-        K8s 按部门粒度部署独立 Deployment + HPA，冷门部门 1 副本、热门部门（教务处/学生处）峰值弹性至 20 副本。
+        按部门查看问答模型、政策文档、审核正确率和高频咨询。
       </div>
       {err && <div className={styles.error} style={{ marginBottom: 12 }}>{err}</div>}
 
@@ -57,7 +57,7 @@ export default function AgentPanel({ data }: { data: import("@/lib/api").Dashboa
                   </tr>
                   <tr>
                     <th>副本数</th>
-                    <td>{a.replicas}（弹性 1–20）</td>
+                    <td>{a.replicas}</td>
                   </tr>
                   <tr>
                     <th>已入库文档</th>
@@ -81,7 +81,7 @@ export default function AgentPanel({ data }: { data: import("@/lib/api").Dashboa
               {a.hot_queries?.length > 0 && (
                 <div style={{ marginTop: 10 }}>
                   <div className={styles.muted} style={{ marginBottom: 4 }}>
-                    高频问题热点（部门记忆）
+                    高频咨询（部门记忆）
                   </div>
                   {a.hot_queries.map((h, i) => (
                     <span key={i} className={styles.badge + " " + styles.badgeGray} style={{ margin: "0 4px 4px 0" }}>

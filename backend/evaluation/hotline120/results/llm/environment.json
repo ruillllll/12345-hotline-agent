@@ -1,0 +1,32 @@
+{
+  "dataset_id": "7d839ea6de336fa8206b6e1bb372ab40efda4cdee0212d597ef81fc73eeed411",
+  "as_of": "2026-12-16",
+  "pi_enabled": true,
+  "strict_model": true,
+  "model": "deepseek-flash",
+  "protocol": {
+    "grounded_pi.py": "a936482a2b9610ea02b53a900f7a56f300a5318c15c494d6e84ea90cb7866c38",
+    "harness.py": "baa8ce02caca704edad2c1cb230effbe92c8aac77e4169e5664ad0ef5af0f8a7",
+    "policy_retrieval.py": "2ea8d07083d01f699809720df713a76039737250498511bb79246e262121fc65"
+  },
+  "candidate_depth": 16,
+  "citation_limit": 5,
+  "embedding_provider": "BAAI/bge-small-zh-v1.5",
+  "dimension": 512,
+  "vectors_sha256": "27159ddc71a7bf0a42ad97d604e6b7c69a7ebc50a6f7b99754e87d419d25efa1",
+  "started_at": "2026-12-16T15:11:56.706134+00:00",
+  "mongo_database": "gov12345_eval_hl120_c191c7430d37_bge_27159ddc",
+  "milvus_collection": "gov12345_eval_hl120_c191c7430d37_bge_27159ddc",
+  "policies": 30,
+  "versions": 30,
+  "visible_clauses": 1268,
+  "vector_ids": 1268,
+  "approval_simulated": true,
+  "finished_at": "2026-12-16T15:15:39.395212+00:00",
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "calls": 423,
+  "measured_usage_calls": 423,
+  "measured_total_tokens": 262957
+}

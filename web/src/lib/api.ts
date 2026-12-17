@@ -62,7 +62,7 @@ export interface User {
   id: string;
   username: string;
   name: string;
-  role: "student" | "admin";
+  role: "student" | "admin" | "gov12345";
   dept_id: string;
 }
 

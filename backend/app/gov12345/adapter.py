@@ -40,12 +40,12 @@ class Gov12345Adapter:
         self, policy_qa: Optional[PolicyQA] = None, *, sessions=None, memory_ttl: int = 1800,
         pi_runtime: Optional[PiAgentRuntimeClient] = None,
         policy_ingest: Optional[PolicyIngest] = None,
-        harness_timeout: float = 8.0, pi_step_timeout: float = 1.5,
+        harness_timeout: float = 8.0, pi_step_timeout: float = 1.5, strict_model: bool = False,
     ) -> None:
         self.policy_qa = policy_qa
         self.policy_ingest = policy_ingest
         self.harness = (GovHarness(policy_qa, timeout=harness_timeout, pi_runtime=pi_runtime,
-                                   pi_step_timeout=pi_step_timeout) if policy_qa is not None else None)
+                                   pi_step_timeout=pi_step_timeout, strict_model=strict_model) if policy_qa is not None else None)
         self.memory = GovMemory(policy_qa.facts, sessions, memory_ttl) if policy_qa is not None and sessions is not None else None
         self.audit = AuditTrail(policy_qa.facts.store) if policy_qa is not None else None
         self.workbench = (

@@ -1,0 +1,50 @@
+{
+  "scored": false,
+  "feedback_simulated": true,
+  "pi_enabled": false,
+  "facts": "gov12345_eval_hl120_c191c7430d37",
+  "redis_reference_roundtrip": true,
+  "stored_policy_ids": [
+    "hl120-h01-v1-c007",
+    "hl120-h02-v1-c007",
+    "hl120-l10-v1-c008"
+  ],
+  "reverified_followup": true,
+  "stages": [
+    "Intent",
+    "CompliancePrecheck",
+    "Rewrite",
+    "Retrieval",
+    "Answer",
+    "Verify",
+    "RouteOrTicketDraft",
+    "CompliancePostcheck"
+  ],
+  "memory_hints": [
+    "concise",
+    "verify_source",
+    "policy"
+  ],
+  "ephemeral_trace_signals": {
+    "baseline": {
+      "copy": 1,
+      "followup": 1
+    },
+    "control": {
+      "copy": 0,
+      "followup": 0
+    },
+    "candidate": {
+      "copy": 0,
+      "followup": 0
+    }
+  },
+  "artifact": "skill",
+  "replay": {
+    "cases": 2,
+    "safe": 2,
+    "triggered": 2
+  },
+  "stable_assignment": true,
+  "final_status": "rolled_back"
+}

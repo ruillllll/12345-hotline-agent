@@ -11,14 +11,14 @@ from app.integrations.pi_runtime import PiAgentRuntimeClient
 
 logger = get_logger(__name__)
 
-INTENT_PROMPT = """你是制度咨询意图识别助手。判断用户问题的意图类型、涉及部门、是否需要跨部门协同。
+INTENT_PROMPT = """你是热线政策咨询意图识别助手。判断用户问题的意图类型、涉及部门、是否需要跨部门协同。
 
 仅输出 JSON：
 {{
   "type": "regulation_consult|process_guide|deadline_query|complaint|chitchat|other",
   "depts": ["dept_id"],           // 涉及的部门 id，从候选部门中选择；无法确定则 ["dept_all"]
   "user_role": "student|teacher|admin",
-  "entities": {{}},               // 关键实体，如 {{"matter": "退课", "semester": "2025秋季"}}
+  "entities": {{}},               // 关键实体，如 {{"matter": "补办", "region": "芜湖"}}
   "needs_cross_dept": false,      // 是否涉及多个部门
   "confidence": 0.0-1.0
 }}
@@ -53,7 +53,7 @@ class IntentAgent:
             data = None
             if self.pi_runtime is not None:
                 data = await self.pi_runtime.run_json(
-                    "intent", "你是严谨的制度咨询意图识别助手。", prompt,
+                    "intent", "你是严谨的热线政策咨询意图识别助手。", prompt,
                     timeout_seconds=self.timeout,
                 )
             if not isinstance(data, dict):
@@ -78,13 +78,13 @@ class IntentAgent:
     def _keyword_fallback(query: str) -> Intent:
         """无 LLM 时的关键词规则回退。"""
         dept_keywords = {
-            "dept_jwc": ["选课", "考试", "成绩", "学分", "退课", "教务", "培养方案", "转专业"],
-            "dept_xsc": ["奖学金", "助学金", "宿舍", "社团", "处分", "学生证", "心理"],
-            "dept_cwc": ["缴费", "退费", "学费", "报销", "财务", "发票"],
-            "dept_rsc": ["人事", "职称", "招聘", "工资", "请假", "考勤"],
-            "dept_yjsy": ["研究生", "硕士", "博士", "学位论文", "导师", "开题", "答辩"],
-            "dept_zfxy": ["中法", "法语", "留学", "交换", "双学位", "赴法", "行李寄存"],
-            "dept_hqaq": ["后勤", "食堂", "公寓", "报修", "维修", "水电", "安保", "停车", "台风", "暴雨", "防汛", "应急", "安全"],
+            "dept_jwc": ["政务服务", "预约", "办事大厅", "补办", "受理", "申请", "政务", "申报"],
+            "dept_xsc": ["民政", "低保", "救助", "养老", "婚姻登记", "残疾人", "社会福利"],
+            "dept_cwc": ["缴费", "退费", "费用", "报销", "财政", "发票"],
+            "dept_rsc": ["人事", "职称", "招聘", "工资", "就业", "社保"],
+            "dept_yjsy": ["住房", "公租房", "租赁", "补贴", "公积金", "物业", "保障房"],
+            "dept_zfxy": ["消费", "投诉", "商家", "营业执照", "网络交易", "市场监管", "广告"],
+            "dept_hqaq": ["城管", "环卫", "垃圾分类", "报修", "维修", "水电", "市政", "停车", "台风", "暴雨", "防汛", "应急", "安全"],
         }
         depts = [d for d, kws in dept_keywords.items() if any(k in query for k in kws)]
         intent_type = "other"

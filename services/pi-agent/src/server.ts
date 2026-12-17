@@ -55,24 +55,34 @@ export function buildApp(config: Config, runtime: Runtime): FastifyInstance {
     const outputMode = body.outputMode === "text" ? "text" : "json";
     const allowedTools = (body.allowedTools ?? []).filter((name) => TOOL_NAMES.has(name));
     const timeoutMs = Math.max(250, Math.min(Number(body.timeoutMs ?? 30_000), 120_000));
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    reply.raw.once("close", cancel);
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     try {
       const execution = executeAgent(
-        runtime.runtime, body.agentType, body.systemPrompt, body.prompt, outputMode, allowedTools,
+        runtime.runtime, body.agentType, body.systemPrompt, body.prompt, outputMode, allowedTools, controller.signal,
       );
-      let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
       const timeout = new Promise<never>((_, reject) => {
-        timeoutHandle = setTimeout(() => reject(new Error(`pi agent timeout after ${timeoutMs}ms`)), timeoutMs);
+        timeoutHandle = setTimeout(() => {
+          cancel();
+          reject(new Error("模型请求超时"));
+        }, timeoutMs);
       });
-      const result = await Promise.race([execution, timeout]).finally(() => {
-        if (timeoutHandle) clearTimeout(timeoutHandle);
-      });
+      const result = await Promise.race([execution, timeout]);
       return {
         code: 0, message: "ok",
         data: { ...result, traceId: body.traceId ?? "", allowedTools },
       };
-    } catch (err) {
-      req.log.error(err);
-      return reply.code(502).send({ code: 1, message: String(err) });
+    } catch {
+      // Provider exceptions can contain request details or credentials.
+      const timedOut = controller.signal.aborted;
+      return reply.code(timedOut ? 504 : 502).send({
+        code: 1, message: timedOut ? "模型请求超时" : "模型调用失败或输出无效",
+      });
+    } finally {
+      if (timeoutHandle) clearTimeout(timeoutHandle);
+      reply.raw.off("close", cancel);
     }
   });
 
@@ -96,11 +106,9 @@ export function buildApp(config: Config, runtime: Runtime): FastifyInstance {
         userId: body.userId ?? "anonymous",
         deptIds: body.deptIds ?? null,
       });
-      console.log(`[pi-agent] /answer handled: "${body.query.slice(0, 40)}" -> ${result.answer.length} chars, intent=${result.intentType}`);
       return { code: 0, message: "ok", data: result };
-    } catch (err) {
-      req.log.error(err);
-      return reply.code(500).send({ code: 1, message: String(err) });
+    } catch {
+      return reply.code(500).send({ code: 1, message: "答复生成失败" });
     }
   });
 

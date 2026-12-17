@@ -87,6 +87,65 @@ class PolicyIngest:
         self.index = index
         self.embeddings = embeddings
 
+    async def management_assignments(self, actor: str) -> dict:
+        assignments = []
+        principal = await self.store.get(PRINCIPALS, actor)
+        raw = (principal or {}).get("assignments", {})
+        if not isinstance(raw, dict):
+            raw = {}
+        for assignment_id, value in raw.items():
+            try:
+                query = PolicyQuery.model_validate({key: item for key, item in value.items() if key != "as_of"})
+            except (AttributeError, TypeError, ValidationError):
+                continue
+            can_submit = allows(query.grants, Action.CONFIGURE, query.scope, PUBLIC)
+            can_review = allows(query.grants, Action.REVIEW_DRAFT, query.scope, PUBLIC)
+            if can_submit or can_review:
+                assignments.append({
+                    "id": assignment_id, "scope": query.scope, "matter_code": query.matter_code,
+                    "allowed_levels": sorted(query.allowed_levels),
+                    "can_submit": can_submit, "can_review": can_review,
+                })
+        return {
+            "assignments": assignments,
+            "index_configured": self.index is not None and self.embeddings is not None,
+        }
+
+    async def authorize_preview(self, actor: str, assignment_id: str) -> None:
+        await self._query(actor, assignment_id, Action.CONFIGURE)
+
+    async def list_intake(self, actor: str, assignment_id: str) -> list[dict]:
+        query = await self._query(actor, assignment_id, (Action.CONFIGURE, Action.REVIEW_DRAFT))
+        results = []
+        for row in await self.store.find(DRAFTS):
+            try:
+                manifest = PolicyManifest.model_validate(row["manifest"])
+                if manifest.assignment_id != assignment_id:
+                    continue
+                self._check_policy_scope(manifest.policy, query)
+            except (KeyError, TypeError, ValidationError, IngestError):
+                continue
+            decision = await self.store.get(REVIEWS, manifest.version.id)
+            status = (decision or {}).get("decision", "in_review")
+            if status not in {"approved", "rejected"}:
+                status = "in_review"
+            policy = await self.facts._get(POLICIES, manifest.policy.id, Policy)
+            current = (
+                await self.facts._get(VERSIONS, policy.current_version_id, PolicyVersion)
+                if policy and policy.current_version_id else None
+            )
+            # Partial index writes leave orphaned fact rows. Only a published head or its chain counts.
+            if current and current.policy_id == manifest.policy.id:
+                ancestors = await self.facts._ancestors(current)
+                if ancestors is not None and manifest.version.id in {current.id, *ancestors}:
+                    status = "published"
+            results.append({
+                "version_id": manifest.version.id, "title": manifest.policy.title, "status": status,
+                "submitted_by": row["submitted_by"], "submitted_at": row["submitted_at"],
+            })
+        await self._audit(actor, query, "policy_list", assignment_id)
+        return sorted(results, key=lambda row: (row["submitted_at"], row["version_id"]), reverse=True)
+
     async def stage(self, actor: str, manifest: PolicyManifest) -> dict:
         query = await self._query(actor, manifest.assignment_id, Action.CONFIGURE)
         self._check_policy_scope(manifest.policy, query)
@@ -108,7 +167,9 @@ class PolicyIngest:
         return {"version_id": version_id, "status": "in_review"}
 
     async def inspect(self, actor: str, version_id: str, assignment_id: str) -> dict:
-        query, row, manifest = await self._draft(actor, version_id, assignment_id, Action.REVIEW_DRAFT)
+        query, row, manifest = await self._draft(
+            actor, version_id, assignment_id, (Action.CONFIGURE, Action.REVIEW_DRAFT),
+        )
         await self._audit(actor, query, "policy_inspect", version_id)
         review = await self.store.get(REVIEWS, version_id)
         return {
@@ -198,12 +259,13 @@ class PolicyIngest:
                 {"status": "active", "policy_id": version.policy_id},
             )
 
-    async def _query(self, actor: str, assignment_id: str, action: Action) -> PolicyQuery:
+    async def _query(self, actor: str, assignment_id: str, action: Action | tuple[Action, ...]) -> PolicyQuery:
         principal = await self.store.get(PRINCIPALS, actor)
         try:
             raw = principal["assignments"][assignment_id] if principal else {}
             query = PolicyQuery.model_validate({key: value for key, value in raw.items() if key != "as_of"})
-            if allows(query.grants, action, query.scope, PUBLIC):
+            actions = action if isinstance(action, tuple) else (action,)
+            if any(allows(query.grants, item, query.scope, PUBLIC) for item in actions):
                 return query
         except (AttributeError, KeyError, TypeError, ValidationError):
             pass
@@ -220,7 +282,7 @@ class PolicyIngest:
             raise IngestError(403, "清单超出受信分配的地域、层级、条线、部门或事项")
 
     async def _draft(
-        self, actor: str, version_id: str, assignment_id: str, action: Action,
+        self, actor: str, version_id: str, assignment_id: str, action: Action | tuple[Action, ...],
     ) -> tuple[PolicyQuery, dict, PolicyManifest]:
         query = await self._query(actor, assignment_id, action)
         row = await self.store.get(DRAFTS, version_id)

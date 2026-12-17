@@ -1,4 +1,4 @@
-"""将学校文档目录映射为合成草稿，只枚举文件，不读取原文。"""
+"""将热线部门文档目录映射为合成草稿，只枚举文件，不读取原文。"""
 
 from __future__ import annotations
 
@@ -14,12 +14,20 @@ from app.gov12345.models import Policy, PolicyClause, PolicyVersion, ServiceGuid
 from app.gov12345.policy_facts import CLAUSES, GUIDES, POLICIES, VERSIONS
 from scripts.ingest_department_files import SUFFIXES, resolve_dept
 
-_TOPICS = {"dept_zfxy": "合成事项咨询", "dept_hqaq": "合成公共设施咨询"}
+_TOPICS = {
+    "dept_jwc": "模拟政务服务咨询",
+    "dept_xsc": "模拟民政服务咨询",
+    "dept_cwc": "模拟财政服务咨询",
+    "dept_rsc": "模拟人社服务咨询",
+    "dept_yjsy": "模拟住房保障咨询",
+    "dept_zfxy": "模拟市场监管咨询",
+    "dept_hqaq": "模拟城市管理咨询",
+}
 
 
 def build_samples(base: Path) -> dict[str, list[dict]]:
     if not base.is_dir():
-        raise ValueError("学校样例目录不存在或不是目录")
+        raise ValueError("热线样例目录不存在或不是目录")
     rows: dict[str, list[dict]] = {name: [] for name in (POLICIES, VERSIONS, CLAUSES, GUIDES)}
     documents = sorted(p for p in base.rglob("*") if p.suffix.lower() in SUFFIXES and p.is_file())
     for number, path in enumerate(documents, start=1):
@@ -82,7 +90,7 @@ async def write_demo_database(name: str, rows: dict[str, list[dict]]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", type=Path, default=Path("../department_files"))
+    parser.add_argument("--base", type=Path, default=Path("../hotline_files"))
     parser.add_argument("--mongo-demo-db", help="显式指定 gov12345_demo_* 库写入，省略时仅输出 JSON")
     args = parser.parse_args()
     rows = build_samples(args.base)

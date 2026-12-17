@@ -1,73 +1,156 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { login, setToken, type User } from "@/lib/api";
 import Icon from "./Icon";
 import styles from "./Login.module.css";
 
-const DEMOS = [
-  { type: "学生用户", user: "student", pass: "student123", desc: "制度问答、可信引用与个人记忆", icon: "chat" as const },
-  { type: "部门管理员", user: "jwc_admin", pass: "admin123", desc: "部门文档、审核与局部进化", icon: "building" as const },
-  { type: "超级管理员", user: "admin", pass: "admin123", desc: "全局治理、Loop 与策略实验", icon: "shield" as const },
-];
+const LOCAL_DEMOS = [
+  { label: "热线坐席", user: "hotline_operator", icon: "chat" },
+  { label: "政策上传员", user: "policy_admin", icon: "upload" },
+  { label: "政策审核员", user: "policy_reviewer", icon: "review" },
+] as const;
 
 export default function Login({ onLogin }: { onLogin: (user: User) => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [demoMode, setDemoMode] = useState<"pending" | "local" | "standard" | "unavailable">("pending");
+  const [fillingAccount, setFillingAccount] = useState<string | null>(null);
+  const requestInFlight = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 5000);
+    async function checkAccounts() {
+      try {
+        const response = await fetch("/local-demo-accounts", { cache: "no-store", signal: controller.signal });
+        if (response.status === 404) {
+          if (active) setDemoMode("standard");
+          return;
+        }
+        if (!response.ok) throw new Error("unavailable");
+        const result = await response.json() as { enabled?: boolean };
+        if (result.enabled !== true && result.enabled !== false) throw new Error("invalid");
+        if (active) setDemoMode(result.enabled ? "local" : "standard");
+      } catch {
+        if (active) setDemoMode("unavailable");
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+    void checkAccounts();
+    return () => { active = false; window.clearTimeout(timer); controller.abort(); };
+  }, []);
+
+  async function fillLocalAccount(selected: string) {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
+    setFillingAccount(selected);
+    setError("");
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch("/local-demo-accounts", {
+        method: "POST", cache: "no-store", signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: selected }),
+      });
+      if (!response.ok) throw new Error("本地演示账号暂不可用，请手动输入或稍后重试。");
+      const result = await response.json() as { username?: unknown; password?: unknown };
+      if (result.username !== selected || typeof result.password !== "string" || !result.password) {
+        throw new Error("未取得有效的本地演示账号，请手动输入或稍后重试。");
+      }
+      setUsername(selected);
+      setPassword(result.password);
+    } catch {
+      setError("本地演示账号暂不可用，请手动输入或稍后重试。");
+    } finally {
+      window.clearTimeout(timer);
+      requestInFlight.current = false;
+      setFillingAccount(null);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setError(""); setBusy(true);
     try {
       const res = await login(username.trim(), password);
-      setToken(res.token); onLogin(res.user);
+      setToken(res.token);
+      onLogin(res.user);
     } catch (err) { setError(String(err instanceof Error ? err.message : err)); }
-    finally { setBusy(false); }
+    finally { requestInFlight.current = false; setBusy(false); }
   }
 
+  const disabled = busy || fillingAccount !== null;
   return (
-    <div className={styles.wrap}>
-      <div className={styles.ambientOne} /><div className={styles.ambientTwo} />
-      <section className={styles.story}>
-        <div className={styles.wordmark}><span className={styles.seal}>文</span><span>文枢 WENSHU</span></div>
-        <div className={styles.eyebrow}><span /> TRUSTED KNOWLEDGE ORCHESTRATION</div>
-        <h1>让制度知识<br />有据可循，持续进化。</h1>
-        <p className={styles.lead}>连接跨部门事实、记忆与反馈，让每一次问答都可追溯，让每一次纠正都改变下一轮行为。</p>
-        <div className={styles.arch}>
-          {[
-            ["database", "事实平面", "版本化制度与引用"],
-            ["brain", "五层记忆", "情景、用户、组织、学习"],
-            ["loop", "进化闭环", "Observe → Reflect → Adapt"],
-          ].map(([icon, title, text]) => <div key={title} className={styles.archItem}>
-            <span className={styles.archIcon}><Icon name={icon as "database"} size={19} /></span>
-            <div><b>{title}</b><small>{text}</small></div>
-          </div>)}
-        </div>
-        <div className={styles.trust}><Icon name="shield" size={16} /> Python 控制平面 · pi Agent 执行引擎 · 全链路审计</div>
-      </section>
-
-      <section className={styles.loginSide}>
+    <main className={styles.wrap}>
+      <div className={styles.scene} aria-hidden="true" />
+      <div className={styles.layout}>
+        <section className={styles.story}>
+          <h1>
+            <span className={styles.number}>12345
+              <svg viewBox="0 0 116 56" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 26v4m9-10v16m9-23v30m9-22v14m9-25v36m9-42v48m9-35v22m9-26v30m9-22v14m9-17v20m9-14v8m9-6v4m9-3v2" />
+              </svg>
+            </span>
+            热线政策助手
+          </h1>
+          <p>为政务服务便民热线坐席提供政策知识问答与办事指引</p>
+          <ul className={styles.features}>
+            <li><Icon name="search" />政策检索</li>
+            <li><Icon name="chat" />多轮问答</li>
+            <li><Icon name="shield" />原文核验</li>
+          </ul>
+        </section>
         <form className={styles.card} onSubmit={submit}>
-          <div className={styles.mobileBrand}><span className={styles.seal}>文</span> 文枢</div>
           <div className={styles.cardHead}>
-            <span className={styles.kicker}>WELCOME BACK</span>
-            <h2>进入知识中枢</h2>
-            <p>系统会依据账号权限进入对应工作台</p>
+            <img width="44" height="44" src="/hotline.svg" alt="" />
+            <h2>工作台登录</h2>
           </div>
-          <label className={styles.field}><span>账号</span><div className={styles.inputWrap}><Icon name="agent" size={17}/><input value={username} onChange={e => setUsername(e.target.value)} placeholder="请输入账号" autoFocus /></div></label>
-          <label className={styles.field}><span>密码</span><div className={styles.inputWrap}><Icon name="shield" size={17}/><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="请输入密码" /></div></label>
-          {error && <div className={styles.error}>{error}</div>}
-          <button className={styles.submit} type="submit" disabled={busy}>{busy ? <><span className={styles.spinner}/>正在验证</> : <>安全登录 <Icon name="arrow" size={17}/></>}</button>
-          <div className={styles.divider}><span>演示身份快速进入</span></div>
-          <div className={styles.demoList}>{DEMOS.map(d => <button key={d.user} type="button" className={styles.demo} onClick={() => { setUsername(d.user); setPassword(d.pass); setError(""); }}>
-            <span className={styles.demoIcon}><Icon name={d.icon} size={17}/></span><span><b>{d.type}</b><small>{d.desc}</small></span><code>{d.user}</code>
-          </button>)}</div>
-          <div className={styles.security}><Icon name="shield" size={14}/> 本地演示环境 · Token 带有效期 · 操作按角色隔离</div>
+          <label className={styles.field} htmlFor="account">账号</label>
+          <div className={styles.inputWrap}>
+            <Icon name="person" size={19} />
+            <input id="account" required autoComplete="username" disabled={disabled} value={username}
+              onChange={e => setUsername(e.target.value)} placeholder="请输入账号" />
+          </div>
+          <label className={styles.field} htmlFor="password">密码</label>
+          <div className={styles.inputWrap}>
+            <Icon name="lock" size={19} />
+            <input id="password" required autoComplete="current-password" disabled={disabled}
+              type={showPassword ? "text" : "password"} value={password}
+              onChange={e => setPassword(e.target.value)} placeholder="请输入密码" />
+            <button className={styles.eye} type="button" aria-label={showPassword ? "隐藏密码" : "显示密码"}
+              onClick={() => setShowPassword(value => !value)}>
+              <Icon name={showPassword ? "eyeOff" : "eye"} size={19} />
+            </button>
+          </div>
+          {error && <p role="alert" className={styles.error}>{error}</p>}
+          <button className={styles.submit} type="submit" disabled={disabled}>
+            {busy ? "正在登录…" : fillingAccount ? "正在填入账号…" : "登录"}
+          </button>
+          {demoMode === "local" && <>
+            <div className={styles.divider}>选择演示角色，自动填入账号和密码</div>
+            <div className={styles.demoList}>
+              {LOCAL_DEMOS.map(demo => (
+                <button key={demo.user} type="button" className={styles.demo}
+                  aria-pressed={username === demo.user} disabled={disabled}
+                  onClick={() => { setShowPassword(false); void fillLocalAccount(demo.user); }}>
+                  <Icon name={demo.icon} size={21}/>
+                  {fillingAccount === demo.user ? "填入中…" : demo.label}
+                </button>
+              ))}
+            </div>
+          </>}
+          {demoMode === "unavailable" && <p role="alert" className={styles.error}>演示账号暂不可用，请手动输入账号和密码。</p>}
         </form>
-      </section>
-    </div>
+      </div>
+    </main>
   );
 }

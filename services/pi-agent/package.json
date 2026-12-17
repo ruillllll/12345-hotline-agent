@@ -1,7 +1,7 @@
 {
   "name": "wenshu-pi-agent",
   "version": "0.1.0",
-  "description": "文枢 pi 智能体服务：基于 @earendil-works/pi-agent-core 的多智能体协同与 Loop 进化层",
+  "description": "12345 热线政策助手 pi 智能体服务：基于 @earendil-works/pi-agent-core 的多智能体协同与 Loop 进化层",
   "type": "module",
   "engines": {
     "node": ">=22.19.0"

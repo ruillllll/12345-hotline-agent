@@ -41,7 +41,7 @@ async def test_orchestrator_enforces_dept_id(fresh_container):
     c = fresh_container
     c.settings.dept_id = "dept_jwc"
     with pytest.raises(PermissionError):
-        await c.orchestrator.answer("学费", dept_ids=["dept_cwc"])
+        await c.orchestrator.answer("费用", dept_ids=["dept_cwc"])
 
 
 @pytest.mark.asyncio

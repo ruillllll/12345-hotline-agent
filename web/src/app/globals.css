@@ -1,28 +1,28 @@
 :root {
-  --bg: #f3f6f8;
-  --panel: #ffffff;
-  --panel-soft: #f8fafb;
-  --ink: #162521;
-  --text: #24342f;
-  --muted: #6d7d78;
-  --muted-2: #98a39f;
-  --border: #dde5e2;
-  --border-strong: #cbd8d3;
-  --primary: #0b7665;
-  --primary-dark: #075b4e;
-  --primary-soft: #e4f3ef;
-  --accent: #d8a84e;
-  --accent-soft: #fbf3df;
-  --danger: #b94a48;
-  --danger-soft: #fae9e7;
-  --info: #356b9b;
-  --info-soft: #eaf2f8;
-  --shadow-sm: 0 1px 2px rgba(24, 49, 42, .04), 0 5px 18px rgba(24, 49, 42, .035);
-  --shadow-md: 0 16px 40px rgba(19, 52, 44, .09);
+  --bg: #f4f6f9;
+  --panel: #fff;
+  --panel-soft: #f7f9fd;
+  --ink: #102644;
+  --text: #263b59;
+  --muted: #5e718e;
+  --muted-2: #8291a9;
+  --border: #dfe6f0;
+  --border-strong: #cbd6e6;
+  --primary: #245be5;
+  --primary-dark: #1745bd;
+  --primary-soft: #edf3ff;
+  --accent: #ad640b;
+  --accent-soft: #fff5e4;
+  --danger: #b43240;
+  --danger-soft: #fff0f1;
+  --info: #2261b3;
+  --info-soft: #ebf5ff;
+  --shadow-sm: 0 2px 5px #12376d05, 0 6px 20px #12376d06;
+  --shadow-md: 0 16px 40px #12376d12;
   --radius: 14px;
-  --radius-lg: 22px;
+  --radius-lg: 20px;
   --assistant-bg: #fff;
-  --user-bg: #e6f3ef;
+  --user-bg: #e7efff;
 }
 
 * { box-sizing: border-box; }
@@ -36,11 +36,15 @@ body {
 button, input, select, textarea { font: inherit; }
 button { color: inherit; }
 a { color: var(--primary); text-decoration: none; }
-::selection { background: #bfe3d9; color: var(--ink); }
+:where(button, a, select, input, textarea):focus-visible { outline: 3px solid #709bff; outline-offset: 3px; }
+::selection { background: #cfdeff; color: var(--ink); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #cbd8d3; border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: #c7d3e6; border-radius: 999px; }
 ::-webkit-scrollbar-track { background: transparent; }
 
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulseSoft { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

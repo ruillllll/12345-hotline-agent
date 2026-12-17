@@ -1,8 +1,12 @@
-# 文枢 pi Agent Runtime
+# 12345 热线政策助手的 pi Agent Runtime
 
 基于 [pi](https://github.com/earendil-works/pi)（`@earendil-works/pi-agent-core` + `@earendil-works/pi-ai`）实现的统一概率性 Agent 执行引擎。
 
-> Python 仍是唯一控制平面；pi Runtime 只执行经过 Python 权限、事实、记忆和策略治理后的 Agent 请求。
+## 热线问答中的调用方式
+
+按[服务联调说明](../../docs/gov12345-live.md)上传、独立审核并发布政策后，可在坐席问答中核对原文和版本。启用 pi 时，Python 的 `GovPiSteps` 通过 `/v1/agent/run` 分步请求意图判断、查询改写、条款选择和证据相关性核验。每一步都使用 `allowed_tools=[]`，默认单步超时 1.5 秒。
+
+政策权限、检索、原文回填与发布由 Python 控制。以下工具调用和 Reflect 能力用于通用问答等允许使用相应工具的流程。
 
 ## 架构职责
 
@@ -21,7 +25,7 @@ services/pi-agent/
 │   ├── config.ts        # 环境配置
 │   ├── providers.ts     # pi-ai 提供方（DeepSeek / 中转站，OpenAI 兼容）
 │   ├── runtime.ts       # 运行时装配（model + streamFn + tools）
-│   ├── tools.ts         # AgentTool 工具集（检索/校历/部门/术语/反馈/沉淀产物）
+│   ├── tools.ts         # AgentTool 工具集（检索/办事日历/部门/术语/反馈/沉淀产物）
 │   ├── agents.ts        # Agent 定义 + runAgent 运行器 + prompt
 │   ├── orchestrator.ts  # Intent→Rewrite→Retrieve→Answer→Verify DAG
 │   ├── loop.ts          # Loop 引擎（Observe→Reflect→Adapt）

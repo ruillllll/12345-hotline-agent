@@ -100,22 +100,22 @@ export default function DeptPanel({ data, refresh, user }: { data: Dashboard; re
 
   return (
     <div>
-      <div className={styles.sectionHead}><div><span className={styles.eyebrow}>KNOWLEDGE ASSETS</span><h2>部门与制度事实治理</h2><p>{isSuper ? "创建部门、导入制度并观察从解析到关系发现的完整链路。" : "当前空间只显示和操作本部门资产，跨部门数据由后端强制隔离。"}</p></div></div>
+      <div className={styles.sectionHead}><div><span className={styles.eyebrow}>12345 热线</span><h2>部门与政策文件</h2><p>{isSuper ? "创建部门、上传政策文件，查看解析进度及跨部门关联。" : "可查看和管理本部门的政策文件。"}</p></div></div>
       <div className={styles.grid}>
         {isSuper && <div className={styles.card}>
           <h3>新建部门</h3>
           <div className={styles.row} style={{ marginBottom: 8 }}>
-            <input className={styles.input} placeholder="ID（如 dept_xxx）" value={nid} onChange={(e) => setNid(e.target.value)} />
-            <input className={styles.input} placeholder="名称（如 国际交流处）" value={nname} onChange={(e) => setNname(e.target.value)} />
+            <input className={styles.input} placeholder="部门编号（如 dept_mz）" value={nid} onChange={(e) => setNid(e.target.value)} />
+            <input className={styles.input} placeholder="部门名称（如民政局）" value={nname} onChange={(e) => setNname(e.target.value)} />
           </div>
           <div className={styles.row}>
             <select className={styles.select} value={ncat} onChange={(e) => setNcat(e.target.value)}>
               <option value="general">通用</option>
-              <option value="academic">教务</option>
-              <option value="student">学生</option>
-              <option value="finance">财务</option>
-              <option value="admin">行政</option>
-              <option value="logistics">后勤</option>
+              <option value="academic">公共服务</option>
+              <option value="student">民生保障</option>
+              <option value="finance">财政税务</option>
+              <option value="admin">行政审批</option>
+              <option value="logistics">市政设施</option>
             </select>
             <button className={styles.btn} onClick={onCreateDept} disabled={!nid || !nname}>
               创建
@@ -124,7 +124,7 @@ export default function DeptPanel({ data, refresh, user }: { data: Dashboard; re
         </div>}
 
         <div className={styles.card}>
-          <h3>上传新文档（自动解析入库）</h3>
+          <h3>上传政策文件</h3>
           <div className={styles.row} style={{ marginBottom: 8 }}>
             <select className={styles.select} value={deptId} onChange={(e) => setDeptId(e.target.value)}>
               <option value="">选择部门</option>
@@ -135,9 +135,9 @@ export default function DeptPanel({ data, refresh, user }: { data: Dashboard; re
               ))}
             </select>
           </div>
-          <label className={styles.filePicker}><input type="file" accept=".pdf,.docx,.md,.txt,.html" onChange={onUpload} disabled={busy || !deptId} /><span>选择制度文件</span></label>
+          <label className={styles.filePicker}><input type="file" accept=".pdf,.docx,.md,.txt,.html" onChange={onUpload} disabled={busy || !deptId} /><span>选择政策文件</span></label>
           <div className={styles.muted} style={{ marginTop: 8 }}>
-            支持 PDF / Word / Markdown / TXT。上传后自动走 3.2 数据处理 Pipeline，并自动出题发起审核单。
+            支持 PDF、DOCX、Markdown、TXT 和 HTML。上传后系统将自动解析文件并生成审核单。
           </div>
           {busy && <div className={styles.muted} style={{ marginTop: 8 }}>解析入库中…</div>}
         </div>
@@ -179,7 +179,7 @@ export default function DeptPanel({ data, refresh, user }: { data: Dashboard; re
                 )}
                 {doc.status !== "active" && (
                   <button className={styles.btnGhost + " " + styles.btnSm} onClick={() => toggleStatus(doc, "active")}>
-                    恢复为 active
+                    恢复生效
                   </button>
                 )}
               </div>

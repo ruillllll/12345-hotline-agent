@@ -14,7 +14,9 @@ from .policy_facts import PolicyQuery
 
 TRACES = "gov12345_loop_traces"
 FEEDBACK = "gov12345_feedback"
+SIGNALS = "gov12345_signals"
 STRATEGIES = "gov12345_strategies"
+SignalKind = Literal["copy", "followup"]
 Source = Literal["operator", "citizen", "callback", "quality_review"]
 Disposition = Literal["accepted", "edited", "rejected", "positive", "negative", "neutral"]
 _QUALITY = frozenset({"operator", "quality_review"})
@@ -71,6 +73,25 @@ class GovLoop:
         })
         if strategy and group == "candidate" and not _safe(result):
             await self._rollback(strategy, "guard_violation", query)
+
+    async def signal(self, case_id: str, query: PolicyQuery, revision: int, kind: SignalKind) -> tuple[str, bool]:
+        """按交互修订去重。行为只用于观测，不参与人工反馈归因和灰度决策。"""
+        trace = await self.store.get(TRACES, case_id)
+        if not trace or trace.get("scope_key") != _scope(query):
+            raise ValueError("信号关联的交互轨迹不存在")
+        event = {"target_id": case_id, "target_revision": revision, "kind": kind}
+        key = _digest(event)
+        inserted = await self.store.insert_once(SIGNALS, {
+            "_id": key, **event, "scope_key": trace["scope_key"], "version": trace["version"],
+            "group": trace["group"], "occurred_at": datetime.now(timezone.utc).isoformat(),
+        })
+        return key, inserted
+
+    async def signal_counts(self, query: PolicyQuery, version: int) -> dict:
+        counts = {group: {"copy": 0, "followup": 0} for group in ("baseline", "control", "candidate")}
+        for row in await self.store.find(SIGNALS, {"scope_key": _scope(query), "version": version}):
+            counts[row["group"]][row["kind"]] += 1
+        return counts
 
     async def feedback(self, case_id, query, revision, source: Source, disposition: Disposition, causes: tuple[Cause, ...]):
         trace = await self.store.get(TRACES, case_id)

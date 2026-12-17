@@ -14,7 +14,7 @@ def _skill(percent: float = 1.0):
         "version": 2, "gray_percent": percent, "status": "active",
         "trigger": {"intent_patterns": ["截止"]},
         "action": {"type": "workflow", "steps": [
-            {"step": 1, "action": "retrieve", "params": {"query": "{matter} 校历 截止日期", "top_k": 9}},
+            {"step": 1, "action": "retrieve", "params": {"query": "{matter} 办事日历 截止日期", "top_k": 9}},
             {"step": 2, "action": "call_tool", "params": {"tool": "calendar_lookup"}},
         ]},
     }
@@ -26,11 +26,11 @@ async def test_skill_treatment_changes_retrieval_plan():
     executor = SkillExecutor(store, default_top_k=5)
     skill = _skill(1.0)
     await store.upsert_skill(skill)
-    matched = await executor.matching("开题截止时间")
-    plan = await executor.prepare("开题截止时间", ["开题截止时间"], matched, "session-1", "u1")
+    matched = await executor.matching("申报截止时间")
+    plan = await executor.prepare("申报截止时间", ["申报截止时间"], matched, "session-1", "u1")
     assert plan.top_k == 9
-    assert any("校历 截止日期" in q for q in plan.queries)
-    assert any("校历" in text for text in plan.instructions)
+    assert any("办事日历 截止日期" in q for q in plan.queries)
+    assert any("办事日历" in text for text in plan.instructions)
     row = (await store.find("strategy_executions"))[0]
     assert row["group"] == "treatment"
 
@@ -66,9 +66,9 @@ async def test_skill_control_keeps_baseline_plan():
     store = MemoryStore()
     executor = SkillExecutor(store, default_top_k=5)
     skill = _skill(0.0)
-    plan = await executor.prepare("开题截止时间", ["开题截止时间"], [skill], "session-2", "u1")
+    plan = await executor.prepare("申报截止时间", ["申报截止时间"], [skill], "session-2", "u1")
     assert plan.top_k == 5
-    assert plan.queries == ["开题截止时间"]
+    assert plan.queries == ["申报截止时间"]
     assert not plan.instructions
     assert (await store.find("strategy_executions"))[0]["group"] == "control"
 
@@ -79,7 +79,7 @@ async def test_department_rules_are_scoped(fresh_container):
     await c.rule_engine.seed_defaults()
     await c.store.upsert_rule({
         "_id": "dept-rule", "name": "only-jwc", "scope": "department",
-        "dept_id": "dept_jwc", "content": "仅教务处规则", "priority": 50, "status": "active",
+        "dept_id": "dept_jwc", "content": "仅政务服务规则", "priority": 50, "status": "active",
     })
     assert any(r["_id"] == "dept-rule" for r in await c.rule_engine.active_rules(["dept_jwc"]))
     assert all(r["_id"] != "dept-rule" for r in await c.rule_engine.active_rules(["dept_cwc"]))

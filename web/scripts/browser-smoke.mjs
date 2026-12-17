@@ -6,9 +6,9 @@ import { join } from "node:path";
 const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const base = "http://localhost:8080";
 const roles = [
-  { key: "student", username: "student", password: "student123", expected: "制度问答工作台" },
-  { key: "department", username: "jwc_admin", password: "admin123", expected: "部门治理空间" },
-  { key: "super", username: "admin", password: "admin123", expected: "超级管理空间" },
+  { key: "student", username: "student", password: "student123", expected: "12345 政策问答" },
+  { key: "department", username: "jwc_admin", password: "admin123", expected: "部门管理" },
+  { key: "super", username: "admin", password: "admin123", expected: "全局管理" },
 ];
 
 const delay = (ms) => new Promise(r => setTimeout(r, ms));
@@ -39,9 +39,9 @@ async function run(role, port) {
     const checked=[];
     if(role.key!=="student"){
       const nav=[
-        ["态势总览","Loop 渐进退出"],["知识资产","部门与制度事实治理"],
-        ["可信审核","审核中心"],["进化 Loop","反馈如何改变下一轮行为"],
-        ["记忆与实验","制度事实平面"],["Agent 网络","部门子 Agent 可视化"],
+        ["运行概览","各部门人工审核进度"],["政策知识库","部门与政策文件"],
+        ["答复审核","审核中心"],["反馈与优化","反馈如何改变下一轮行为"],
+        ["记忆与实验","政策原文与条款"],["部门 Agent","部门问答 Agent"],
       ];
       for(const [label,expected] of nav){
         await call("Runtime.evaluate",{expression:`[...document.querySelectorAll('button')].find(b=>b.innerText.includes(${JSON.stringify(label)}))?.click()`});
@@ -49,22 +49,22 @@ async function run(role, port) {
         if(role.key==="super"){const tabShot=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});await writeFile(`/tmp/wenshu-super-${label.replace(/\s/g,'-')}.png`,Buffer.from(tabShot.data,"base64"));}
       }
       const text=(await call("Runtime.evaluate",{expression:`document.body.innerText`,returnByValue:true})).result.value;
-      await call("Runtime.evaluate",{expression:`[...document.querySelectorAll('button')].find(b=>b.innerText.includes('知识资产'))?.click()`});await delay(300);
+      await call("Runtime.evaluate",{expression:`[...document.querySelectorAll('button')].find(b=>b.innerText.includes('政策知识库'))?.click()`});await delay(300);
       const assetText=(await call("Runtime.evaluate",{expression:`document.body.innerText`,returnByValue:true})).result.value;
-      await call("Runtime.evaluate",{expression:`[...document.querySelectorAll('button')].find(b=>b.innerText.includes('进化 Loop'))?.click()`});await delay(300);
+      await call("Runtime.evaluate",{expression:`[...document.querySelectorAll('button')].find(b=>b.innerText.includes('反馈与优化'))?.click()`});await delay(300);
       const loopText=(await call("Runtime.evaluate",{expression:`document.body.innerText`,returnByValue:true})).result.value;
-      if(role.key==="department" && (assetText.includes("新建部门") || loopText.includes("手动触发一次 Loop"))) throw new Error("department admin sees global mutations");
-      if(role.key==="super" && (!assetText.includes("新建部门") || !loopText.includes("手动触发一次 Loop"))) throw new Error("super admin missing global mutations");
+      if(role.key==="department" && (assetText.includes("新建部门") || loopText.includes("触发新一轮 Loop"))) throw new Error("department admin sees global mutations");
+      if(role.key==="super" && (!assetText.includes("新建部门") || !loopText.includes("触发新一轮 Loop"))) throw new Error("super admin missing global mutations");
       await call("Runtime.evaluate",{expression:`[...document.querySelectorAll('button')].find(b=>b.innerText.includes('记忆与实验'))?.click()`}); await delay(1000);
-      await waitFor(call,`document.body.innerText.includes('制度事实平面')`);
+      await waitFor(call,`document.body.innerText.includes('政策原文与条款')`);
     } else {
       const welcomeShot=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
       await writeFile("/tmp/wenshu-student-welcome.png",Buffer.from(welcomeShot.data,"base64"));
-      await call("Runtime.evaluate",{expression:`[...document.querySelectorAll('button')].find(b=>b.innerText.includes('我的长期记忆'))?.click()`}); await delay(500);
-      await waitFor(call,`document.body.innerText.includes('我的长期记忆')`);
+      await call("Runtime.evaluate",{expression:`[...document.querySelectorAll('button')].find(b=>b.innerText.includes('答复偏好'))?.click()`}); await delay(500);
+      await waitFor(call,`document.body.innerText.includes('答复偏好')`);
       await call("Runtime.evaluate",{expression:`[...document.querySelectorAll('section button')].find(b=>b.innerText==='×')?.click()`});
       const clicked=(await call("Runtime.evaluate",{expression:`(()=>{const x=document.querySelector('div[class*=sessionItem]');if(x){x.click();return true}return false})()`,returnByValue:true})).result.value;
-      if(clicked){await waitFor(call,`document.body.innerText.includes('查看 ') && document.body.innerText.includes('条制度依据')`,15000);checked.push("历史会话与引用");}
+      if(clicked){await waitFor(call,`document.body.innerText.includes('查看 ') && document.body.innerText.includes('条政策依据')`,15000);checked.push("历史会话与引用");}
     }
     const shot=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});await writeFile(`/tmp/wenshu-${role.key}.png`,Buffer.from(shot.data,"base64"));
     ws.close(); return {role:role.key, title:errors.result.value.title, overflow:false, checked, screenshot:`/tmp/wenshu-${role.key}.png`};

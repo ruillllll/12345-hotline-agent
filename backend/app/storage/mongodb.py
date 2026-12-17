@@ -114,6 +114,7 @@ class MongoDB:
                 "gov12345_routing_rules": [([("jurisdiction_code", 1), ("business_line", 1), ("matter_code", 1)], {})],
                 "gov12345_loop_traces": [([("scope_key", 1), ("version", 1)], {})],
                 "gov12345_feedback": [([("scope_key", 1), ("version", 1)], {})],
+                "gov12345_signals": [([("scope_key", 1), ("version", 1)], {})],
             })
         for coll, idx_list in indexes.items():
             for keys, kwargs in idx_list:

@@ -27,7 +27,7 @@ export default function OverviewPanel({
         <div className={styles.card}>
           <div className={styles.metric}>
             <span className={styles.metricValue}>{data.trace_count}</span>
-            <span className={styles.metricLabel}>问答 Trace 数（Execute）</span>
+            <span className={styles.metricLabel}>问答记录</span>
           </div>
         </div>
         <div className={styles.card}>
@@ -39,13 +39,13 @@ export default function OverviewPanel({
         <div className={styles.card}>
           <div className={styles.metric}>
             <span className={styles.metricValue}>{data.test_question_count}</span>
-            <span className={styles.metricLabel}>累计测试题（题库）</span>
+            <span className={styles.metricLabel}>测试题总数</span>
           </div>
         </div>
         <div className={styles.card}>
           <div className={styles.metric}>
             <span className={styles.metricValue}>{data.skills?.length ?? 0}</span>
-            <span className={styles.metricLabel}>Skills（已沉淀）</span>
+            <span className={styles.metricLabel}>已积累的技能</span>
           </div>
         </div>
         <div className={styles.card}>
@@ -53,12 +53,12 @@ export default function OverviewPanel({
             <span className={styles.metricValue}>
               {data.feedback ? Math.round((data.feedback.adoption_rate ?? 0) * 100) + "%" : "—"}
             </span>
-            <span className={styles.metricLabel}>回答采纳率（👍）</span>
+            <span className={styles.metricLabel}>答复采纳率</span>
           </div>
         </div>
       </div>
 
-      <h2 className={styles.title}>Loop 渐进退出（Human Fade-out）</h2>
+      <h2 className={styles.title}>各部门人工审核进度</h2>
       <div className={styles.row} style={{ marginBottom: 12 }}>
         <span className={styles.badge + " " + styles.badgeBlue}>
           全局阶段：{phaseLabel(data.loop_phase_global)}
@@ -97,11 +97,11 @@ export default function OverviewPanel({
               </div>
               <div className={styles.muted} style={{ marginTop: 6 }}>
                 目标 {Math.round(threshold * 100)}%
-                {stats.total < minSamples ? ` · 还差 ${minSamples - stats.total} 个样本进入环外` : ""}
+                {stats.total < minSamples ? ` · 还差 ${minSamples - stats.total} 个样本达到数量要求` : ""}
               </div>
               {d.fade_out && (
                 <div className={styles.muted} style={{ marginTop: 6, color: "#15803d" }}>
-                  ✅ 已于 {d.fade_out.achieved_at?.slice(0, 10)} 退出人工审核
+                  已于 {d.fade_out.achieved_at?.slice(0, 10)} 退出人工审核
                 </div>
               )}
             </div>
@@ -110,7 +110,7 @@ export default function OverviewPanel({
       </div>
 
       <h2 className={styles.title} style={{ marginTop: 24 }}>
-        Loop 阶段说明
+        人工审核阶段说明
       </h2>
       <div className={styles.phaseRow}>
         {(["human_in_loop", "human_on_loop", "human_out_of_loop"] as const).map((p) => (

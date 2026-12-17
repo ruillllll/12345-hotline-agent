@@ -1,0 +1,16 @@
+{
+  "mongo_database": "gov12345_eval_hl120_c191c7430d37",
+  "milvus_collection": "gov12345_eval_hl120_c191c7430d37",
+  "policies": 30,
+  "versions": 30,
+  "visible_clauses": 1268,
+  "vector_ids": 1268,
+  "approval_simulated": true,
+  "dataset_id": "7d839ea6de336fa8206b6e1bb372ab40efda4cdee0212d597ef81fc73eeed411",
+  "as_of": "2026-12-16",
+  "started_at": "2026-12-16T14:49:21.977816+00:00",
+  "embedding_provider": "hash",
+  "dimension": 3072,
+  "pi_enabled": false,
+  "finished_at": "2026-12-16T14:52:39.855656+00:00"
+}

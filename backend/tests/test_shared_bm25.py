@@ -11,7 +11,7 @@ async def test_shared_bm25_reads_latest_active_chunks():
     store = MemoryStore()
     index = SharedBM25Index(store)
     await store.insert_document({"_id": "d1", "dept_id": "dept_jwc", "status": "active"})
-    await store.insert_chunks([{"_id": "c1", "doc_id": "d1", "dept_id": "dept_jwc", "content": "研究生开题截止日期"}])
-    assert (await index.search("开题截止", dept_id="dept_jwc"))[0]["id"] == "c1"
+    await store.insert_chunks([{"_id": "c1", "doc_id": "d1", "dept_id": "dept_jwc", "content": "项目申报截止日期"}])
+    assert (await index.search("申报截止", dept_id="dept_jwc"))[0]["id"] == "c1"
     await store.update_document("d1", {"status": "archived"})
-    assert await index.search("开题截止", dept_id="dept_jwc") == []
+    assert await index.search("申报截止", dept_id="dept_jwc") == []

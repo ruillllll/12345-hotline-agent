@@ -1,4 +1,4 @@
-# 文枢后端镜像
+# 12345 热线政策助手后端镜像
 FROM python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1 \

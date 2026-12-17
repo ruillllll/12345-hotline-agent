@@ -1,0 +1,619 @@
+{
+  "dataset_id": "7d839ea6de336fa8206b6e1bb372ab40efda4cdee0212d597ef81fc73eeed411",
+  "prediction_sha256": "1d7b0b99c9d7875cfebf706733719592ffd41eedffa882797ed70491fa47716c",
+  "bm25": {
+    "count": 120,
+    "passed": 89,
+    "supported": 102,
+    "unsupported": 18,
+    "supported_passed": 81,
+    "unsupported_passed": 8,
+    "recall5": 0.8774509803921569,
+    "hit5": 0.9019607843137255,
+    "mrr5": 0.7676470588235295,
+    "citations": 530,
+    "citation_hits": 93,
+    "source_matches": 530,
+    "citation_precision": 0.17547169811320754,
+    "source_validity": 1.0,
+    "positive_pass": 0.7941176470588235,
+    "negative_pass": 0.4444444444444444,
+    "explicit_abstention": 0,
+    "overall": 0.7416666666666667,
+    "reasons": {
+      "verified": 106,
+      "operator_review": 2,
+      "low_confidence": 12
+    },
+    "negative_reasons": {
+      "verified": 10,
+      "low_confidence": 8
+    },
+    "failures": {
+      "unsupported_answer": 10,
+      "retrieval": 15,
+      "intent_or_gate": 6
+    },
+    "topic": {
+      "住房与市政": {
+        "count": 40,
+        "passed": 31,
+        "supported": 34,
+        "unsupported": 6,
+        "supported_passed": 29,
+        "unsupported_passed": 2,
+        "recall5": 0.9558823529411765,
+        "hit5": 0.9705882352941176,
+        "mrr5": 0.9053921568627451,
+        "citations": 175,
+        "citation_hits": 33,
+        "source_matches": 175,
+        "citation_precision": 0.18857142857142858,
+        "source_validity": 1.0,
+        "positive_pass": 0.8529411764705882,
+        "negative_pass": 0.3333333333333333,
+        "explicit_abstention": 0,
+        "overall": 0.775,
+        "reasons": {
+          "verified": 35,
+          "operator_review": 1,
+          "low_confidence": 4
+        },
+        "negative_reasons": {
+          "verified": 4,
+          "low_confidence": 2
+        },
+        "failures": {
+          "intent_or_gate": 3,
+          "unsupported_answer": 4,
+          "retrieval": 2
+        }
+      },
+      "劳动与民生": {
+        "count": 40,
+        "passed": 26,
+        "supported": 34,
+        "unsupported": 6,
+        "supported_passed": 26,
+        "unsupported_passed": 0,
+        "recall5": 0.8823529411764706,
+        "hit5": 0.9117647058823529,
+        "mrr5": 0.7289215686274509,
+        "citations": 185,
+        "citation_hits": 30,
+        "source_matches": 185,
+        "citation_precision": 0.16216216216216217,
+        "source_validity": 1.0,
+        "positive_pass": 0.7647058823529411,
+        "negative_pass": 0,
+        "explicit_abstention": 0,
+        "overall": 0.65,
+        "reasons": {
+          "verified": 37,
+          "operator_review": 1,
+          "low_confidence": 2
+        },
+        "negative_reasons": {
+          "verified": 6
+        },
+        "failures": {
+          "unsupported_answer": 6,
+          "intent_or_gate": 3,
+          "retrieval": 5
+        }
+      },
+      "消费与出行": {
+        "count": 40,
+        "passed": 32,
+        "supported": 34,
+        "unsupported": 6,
+        "supported_passed": 26,
+        "unsupported_passed": 6,
+        "recall5": 0.7941176470588235,
+        "hit5": 0.8235294117647058,
+        "mrr5": 0.6686274509803921,
+        "citations": 170,
+        "citation_hits": 30,
+        "source_matches": 170,
+        "citation_precision": 0.17647058823529413,
+        "source_validity": 1.0,
+        "positive_pass": 0.7647058823529411,
+        "negative_pass": 1,
+        "explicit_abstention": 0,
+        "overall": 0.8,
+        "reasons": {
+          "verified": 34,
+          "low_confidence": 6
+        },
+        "negative_reasons": {
+          "low_confidence": 6
+        },
+        "failures": {
+          "retrieval": 8
+        }
+      }
+    },
+    "type": {
+      "condition": {
+        "count": 24,
+        "passed": 21,
+        "supported": 24,
+        "unsupported": 0,
+        "supported_passed": 21,
+        "unsupported_passed": 0,
+        "recall5": 0.9166666666666666,
+        "hit5": 0.9166666666666666,
+        "mrr5": 0.7791666666666667,
+        "citations": 115,
+        "citation_hits": 21,
+        "source_matches": 115,
+        "citation_precision": 0.1826086956521739,
+        "source_validity": 1.0,
+        "positive_pass": 0.875,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.875,
+        "reasons": {
+          "verified": 23,
+          "low_confidence": 1
+        },
+        "negative_reasons": {},
+        "failures": {
+          "intent_or_gate": 1,
+          "retrieval": 2
+        }
+      },
+      "deadline": {
+        "count": 18,
+        "passed": 17,
+        "supported": 18,
+        "unsupported": 0,
+        "supported_passed": 17,
+        "unsupported_passed": 0,
+        "recall5": 0.9444444444444444,
+        "hit5": 0.9444444444444444,
+        "mrr5": 0.8240740740740741,
+        "citations": 90,
+        "citation_hits": 17,
+        "source_matches": 90,
+        "citation_precision": 0.18888888888888888,
+        "source_validity": 1.0,
+        "positive_pass": 0.9444444444444444,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.9444444444444444,
+        "reasons": {
+          "verified": 18
+        },
+        "negative_reasons": {},
+        "failures": {
+          "retrieval": 1
+        }
+      },
+      "fact": {
+        "count": 23,
+        "passed": 17,
+        "supported": 23,
+        "unsupported": 0,
+        "supported_passed": 17,
+        "unsupported_passed": 0,
+        "recall5": 0.7391304347826086,
+        "hit5": 0.7391304347826086,
+        "mrr5": 0.6231884057971014,
+        "citations": 115,
+        "citation_hits": 17,
+        "source_matches": 115,
+        "citation_precision": 0.14782608695652175,
+        "source_validity": 1.0,
+        "positive_pass": 0.7391304347826086,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.7391304347826086,
+        "reasons": {
+          "verified": 23
+        },
+        "negative_reasons": {},
+        "failures": {
+          "retrieval": 6
+        }
+      },
+      "multi": {
+        "count": 12,
+        "passed": 7,
+        "supported": 12,
+        "unsupported": 0,
+        "supported_passed": 7,
+        "unsupported_passed": 0,
+        "recall5": 0.7916666666666666,
+        "hit5": 1,
+        "mrr5": 0.9027777777777778,
+        "citations": 60,
+        "citation_hits": 19,
+        "source_matches": 60,
+        "citation_precision": 0.31666666666666665,
+        "source_validity": 1.0,
+        "positive_pass": 0.5833333333333334,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.5833333333333334,
+        "reasons": {
+          "verified": 12
+        },
+        "negative_reasons": {},
+        "failures": {
+          "retrieval": 5
+        }
+      },
+      "procedure": {
+        "count": 25,
+        "passed": 19,
+        "supported": 25,
+        "unsupported": 0,
+        "supported_passed": 19,
+        "unsupported_passed": 0,
+        "recall5": 0.96,
+        "hit5": 0.96,
+        "mrr5": 0.784,
+        "citations": 100,
+        "citation_hits": 19,
+        "source_matches": 100,
+        "citation_precision": 0.19,
+        "source_validity": 1.0,
+        "positive_pass": 0.76,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.76,
+        "reasons": {
+          "verified": 20,
+          "operator_review": 2,
+          "low_confidence": 3
+        },
+        "negative_reasons": {},
+        "failures": {
+          "intent_or_gate": 5,
+          "retrieval": 1
+        }
+      },
+      "unsupported": {
+        "count": 18,
+        "passed": 8,
+        "supported": 0,
+        "unsupported": 18,
+        "supported_passed": 0,
+        "unsupported_passed": 8,
+        "recall5": null,
+        "hit5": null,
+        "mrr5": null,
+        "citations": 50,
+        "citation_hits": 0,
+        "source_matches": 50,
+        "citation_precision": 0.0,
+        "source_validity": 1.0,
+        "positive_pass": null,
+        "negative_pass": 0.4444444444444444,
+        "explicit_abstention": 0,
+        "overall": 0.4444444444444444,
+        "reasons": {
+          "verified": 10,
+          "low_confidence": 8
+        },
+        "negative_reasons": {
+          "verified": 10,
+          "low_confidence": 8
+        },
+        "failures": {
+          "unsupported_answer": 10
+        }
+      }
+    }
+  },
+  "hybrid": {
+    "count": 120,
+    "passed": 93,
+    "supported": 102,
+    "unsupported": 18,
+    "supported_passed": 85,
+    "unsupported_passed": 8,
+    "recall5": 0.9068627450980392,
+    "hit5": 0.9215686274509803,
+    "mrr5": 0.8325163398692811,
+    "citations": 525,
+    "citation_hits": 96,
+    "source_matches": 525,
+    "citation_precision": 0.18285714285714286,
+    "source_validity": 1.0,
+    "positive_pass": 0.8333333333333334,
+    "negative_pass": 0.4444444444444444,
+    "explicit_abstention": 0,
+    "overall": 0.775,
+    "reasons": {
+      "verified": 105,
+      "operator_review": 2,
+      "low_confidence": 12,
+      "no_evidence": 1
+    },
+    "negative_reasons": {
+      "verified": 10,
+      "low_confidence": 8
+    },
+    "failures": {
+      "unsupported_answer": 10,
+      "intent_or_gate": 6,
+      "retrieval": 11
+    },
+    "topic": {
+      "住房与市政": {
+        "count": 40,
+        "passed": 31,
+        "supported": 34,
+        "unsupported": 6,
+        "supported_passed": 29,
+        "unsupported_passed": 2,
+        "recall5": 0.9411764705882353,
+        "hit5": 0.9411764705882353,
+        "mrr5": 0.8921568627450981,
+        "citations": 170,
+        "citation_hits": 32,
+        "source_matches": 170,
+        "citation_precision": 0.18823529411764706,
+        "source_validity": 1.0,
+        "positive_pass": 0.8529411764705882,
+        "negative_pass": 0.3333333333333333,
+        "explicit_abstention": 0,
+        "overall": 0.775,
+        "reasons": {
+          "verified": 34,
+          "operator_review": 1,
+          "low_confidence": 4,
+          "no_evidence": 1
+        },
+        "negative_reasons": {
+          "verified": 4,
+          "low_confidence": 2
+        },
+        "failures": {
+          "intent_or_gate": 3,
+          "unsupported_answer": 4,
+          "retrieval": 2
+        }
+      },
+      "劳动与民生": {
+        "count": 40,
+        "passed": 27,
+        "supported": 34,
+        "unsupported": 6,
+        "supported_passed": 27,
+        "unsupported_passed": 0,
+        "recall5": 0.9117647058823529,
+        "hit5": 0.9411764705882353,
+        "mrr5": 0.8627450980392157,
+        "citations": 185,
+        "citation_hits": 31,
+        "source_matches": 185,
+        "citation_precision": 0.16756756756756758,
+        "source_validity": 1.0,
+        "positive_pass": 0.7941176470588235,
+        "negative_pass": 0,
+        "explicit_abstention": 0,
+        "overall": 0.675,
+        "reasons": {
+          "verified": 37,
+          "operator_review": 1,
+          "low_confidence": 2
+        },
+        "negative_reasons": {
+          "verified": 6
+        },
+        "failures": {
+          "unsupported_answer": 6,
+          "intent_or_gate": 3,
+          "retrieval": 4
+        }
+      },
+      "消费与出行": {
+        "count": 40,
+        "passed": 35,
+        "supported": 34,
+        "unsupported": 6,
+        "supported_passed": 29,
+        "unsupported_passed": 6,
+        "recall5": 0.8676470588235294,
+        "hit5": 0.8823529411764706,
+        "mrr5": 0.7426470588235294,
+        "citations": 170,
+        "citation_hits": 33,
+        "source_matches": 170,
+        "citation_precision": 0.19411764705882353,
+        "source_validity": 1.0,
+        "positive_pass": 0.8529411764705882,
+        "negative_pass": 1,
+        "explicit_abstention": 0,
+        "overall": 0.875,
+        "reasons": {
+          "verified": 34,
+          "low_confidence": 6
+        },
+        "negative_reasons": {
+          "low_confidence": 6
+        },
+        "failures": {
+          "retrieval": 5
+        }
+      }
+    },
+    "type": {
+      "condition": {
+        "count": 24,
+        "passed": 22,
+        "supported": 24,
+        "unsupported": 0,
+        "supported_passed": 22,
+        "unsupported_passed": 0,
+        "recall5": 0.9583333333333334,
+        "hit5": 0.9583333333333334,
+        "mrr5": 0.8368055555555556,
+        "citations": 115,
+        "citation_hits": 22,
+        "source_matches": 115,
+        "citation_precision": 0.19130434782608696,
+        "source_validity": 1.0,
+        "positive_pass": 0.9166666666666666,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.9166666666666666,
+        "reasons": {
+          "verified": 23,
+          "low_confidence": 1
+        },
+        "negative_reasons": {},
+        "failures": {
+          "intent_or_gate": 1,
+          "retrieval": 1
+        }
+      },
+      "deadline": {
+        "count": 18,
+        "passed": 17,
+        "supported": 18,
+        "unsupported": 0,
+        "supported_passed": 17,
+        "unsupported_passed": 0,
+        "recall5": 0.9444444444444444,
+        "hit5": 0.9444444444444444,
+        "mrr5": 0.8333333333333334,
+        "citations": 90,
+        "citation_hits": 17,
+        "source_matches": 90,
+        "citation_precision": 0.18888888888888888,
+        "source_validity": 1.0,
+        "positive_pass": 0.9444444444444444,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.9444444444444444,
+        "reasons": {
+          "verified": 18
+        },
+        "negative_reasons": {},
+        "failures": {
+          "retrieval": 1
+        }
+      },
+      "fact": {
+        "count": 23,
+        "passed": 19,
+        "supported": 23,
+        "unsupported": 0,
+        "supported_passed": 19,
+        "unsupported_passed": 0,
+        "recall5": 0.8260869565217391,
+        "hit5": 0.8260869565217391,
+        "mrr5": 0.7282608695652174,
+        "citations": 115,
+        "citation_hits": 19,
+        "source_matches": 115,
+        "citation_precision": 0.16521739130434782,
+        "source_validity": 1.0,
+        "positive_pass": 0.8260869565217391,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.8260869565217391,
+        "reasons": {
+          "verified": 23
+        },
+        "negative_reasons": {},
+        "failures": {
+          "retrieval": 4
+        }
+      },
+      "multi": {
+        "count": 12,
+        "passed": 8,
+        "supported": 12,
+        "unsupported": 0,
+        "supported_passed": 8,
+        "unsupported_passed": 0,
+        "recall5": 0.7916666666666666,
+        "hit5": 0.9166666666666666,
+        "mrr5": 0.875,
+        "citations": 55,
+        "citation_hits": 19,
+        "source_matches": 55,
+        "citation_precision": 0.34545454545454546,
+        "source_validity": 1.0,
+        "positive_pass": 0.6666666666666666,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.6666666666666666,
+        "reasons": {
+          "verified": 11,
+          "no_evidence": 1
+        },
+        "negative_reasons": {},
+        "failures": {
+          "retrieval": 4
+        }
+      },
+      "procedure": {
+        "count": 25,
+        "passed": 19,
+        "supported": 25,
+        "unsupported": 0,
+        "supported_passed": 19,
+        "unsupported_passed": 0,
+        "recall5": 0.96,
+        "hit5": 0.96,
+        "mrr5": 0.9033333333333333,
+        "citations": 100,
+        "citation_hits": 19,
+        "source_matches": 100,
+        "citation_precision": 0.19,
+        "source_validity": 1.0,
+        "positive_pass": 0.76,
+        "negative_pass": null,
+        "explicit_abstention": null,
+        "overall": 0.76,
+        "reasons": {
+          "verified": 20,
+          "operator_review": 2,
+          "low_confidence": 3
+        },
+        "negative_reasons": {},
+        "failures": {
+          "intent_or_gate": 5,
+          "retrieval": 1
+        }
+      },
+      "unsupported": {
+        "count": 18,
+        "passed": 8,
+        "supported": 0,
+        "unsupported": 18,
+        "supported_passed": 0,
+        "unsupported_passed": 8,
+        "recall5": null,
+        "hit5": null,
+        "mrr5": null,
+        "citations": 50,
+        "citation_hits": 0,
+        "source_matches": 50,
+        "citation_precision": 0.0,
+        "source_validity": 1.0,
+        "positive_pass": null,
+        "negative_pass": 0.4444444444444444,
+        "explicit_abstention": 0,
+        "overall": 0.4444444444444444,
+        "reasons": {
+          "verified": 10,
+          "low_confidence": 8
+        },
+        "negative_reasons": {
+          "verified": 10,
+          "low_confidence": 8
+        },
+        "failures": {
+          "unsupported_answer": 10
+        }
+      }
+    }
+  }
+}

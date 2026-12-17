@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="520" viewBox="0 0 1600 520" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#6fa9f3"/><stop offset="1" stop-color="#c8e1ff"/>
+    </linearGradient>
+    <linearGradient id="river" x2=".25" y2="1">
+      <stop stop-color="#91c3ff"/><stop offset=".52" stop-color="#d7ecff"/><stop offset="1" stop-color="#b0d2fd"/>
+    </linearGradient>
+    <linearGradient id="side">
+      <stop stop-color="#95bff5"/><stop offset="1" stop-color="#669fe9"/>
+    </linearGradient>
+    <linearGradient id="pier" x2=".35" y2="1">
+      <stop stop-color="#cce6ff"/><stop offset="1" stop-color="#4b87e0"/>
+    </linearGradient>
+    <linearGradient id="deck">
+      <stop stop-color="#3d77d6"/><stop offset=".4" stop-color="#5597eb"/><stop offset="1" stop-color="#a8ccff"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#edf7ff" stop-opacity=".7"/>
+    </linearGradient>
+    <pattern id="windows" width="7" height="9" patternUnits="userSpaceOnUse">
+      <path d="M2 1v5" stroke="#edf6ff" stroke-opacity=".69" stroke-width="2.8"/>
+    </pattern>
+    <pattern id="glass" width="7" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 1h7" stroke="#fff" stroke-opacity=".68" stroke-width="1.6"/>
+    </pattern>
+    <g id="tower">
+      <path d="M0 10 32 0v180H0" fill="url(#sky)"/><path d="M32 0 48 10v170H32" fill="url(#side)"/>
+      <path d="M2 14 30 6v174H2" fill="url(#glass)"/><path d="M33 5 47 15v165H33" fill="url(#windows)"/>
+    </g>
+    <g id="block">
+      <path d="M0 6h42v94H0" fill="#9bc4fa"/><path d="M42 6h15v94H42" fill="#78abeb"/>
+      <path d="M3 10h36v90H3" fill="url(#windows)"/><path d="M9 0h21v6H9" fill="#86b6f3"/>
+    </g>
+    <g id="district">
+      <use xlink:href="#tower" x="58" y="8"/><use xlink:href="#block" x="27" y="77"/>
+      <use xlink:href="#tower" transform="translate(111 63) scale(.81)"/>
+      <use xlink:href="#block" x="142" y="99"/><use xlink:href="#block" x="0" y="120"/>
+      <use xlink:href="#tower" transform="translate(165 25) scale(.6 1)"/>
+      <use xlink:href="#block" x="180" y="100"/>
+    </g>
+    <g id="city">
+      <path fill="#d3e5fc" d="M0 410V250h84v32h57v-50h30v67h40v-46h72v45h50v-62h30v-20h31v97h66v-23h57v-50h69v60h88v-93h27v99h37v-73h33v66h38v-46h28v-44h21v105h82v-52h33v-11h51v34h99v-70h79v100h61v-41h267v144Z"/>
+      <g opacity=".52">
+        <use xlink:href="#district" transform="translate(190 252) scale(.9)"/>
+        <use xlink:href="#district" transform="translate(410 175) scale(1.1)"/>
+        <use xlink:href="#district" x="646" y="218"/>
+        <use xlink:href="#district" x="1150" y="228"/>
+        <use xlink:href="#district" x="1390" y="206"/>
+      </g>
+      <use xlink:href="#district" x="-25" y="167"/>
+      <path fill="url(#sky)" d="M154 373q25-133 16-214l32-34-1 248Z"/>
+      <path fill="url(#side)" d="M202 125q-6 134 26 248h-27Z"/>
+      <path fill="url(#glass)" d="M160 360q22-145 14-198l24-25-2 223Z"/>
+      <use xlink:href="#block" x="119" y="291"/><use xlink:href="#block" x="204" y="311"/>
+      <use xlink:href="#tower" transform="translate(257 234) scale(.82 .93)"/>
+      <use xlink:href="#tower" transform="translate(316 274) scale(.75)"/>
+      <use xlink:href="#district" transform="translate(437 287) scale(.67)"/>
+      <use xlink:href="#tower" x="602" y="222"/>
+      <use xlink:href="#tower" transform="translate(650 274) scale(.8)"/>
+      <use xlink:href="#block" x="591" y="326"/>
+      <use xlink:href="#district" transform="translate(819 274) scale(.72)"/>
+      <use xlink:href="#district" transform="translate(1452 200) scale(1.15)"/>
+      <path fill="url(#mist)" d="M0 212h1600v193H0z"/>
+      <path fill="#a7cbf8" d="M0 399v-37l40 1 18-12 26 9h94l23 9 69-4 18 14h60l39-13 56 3 19-15 67 13 30 8 32-10 38 9h126l122-26 222 19 98 10h78l68-27 58 10 83-8 64 20 132-8v35Z"/>
+    </g>
+    <g id="cables" fill="none" stroke="currentColor" stroke-width="1.55">
+      <path d="M0 0-297 187M0 12-274 188M0 24-251 189M0 36-228 190M0 48-205 191M0 60-182 192M0 72-159 193M0 84-136 194M0 96-113 195M0 108-90 196M0 120-67 197M0 132-44 198"/>
+      <path d="M0 0 302 210M0 12 279 209M0 24 256 208M0 36 233 207M0 48 210 206M0 60 187 205M0 72 164 204M0 84 141 203M0 96 118 202M0 108 95 201M0 120 72 200M0 132 49 199"/>
+    </g>
+    <g id="bridge">
+      <use xlink:href="#cables" x="408" y="150" color="#9ebfea"/>
+      <path d="M379 400 403 129h9l21 271h-13l-13-201-15 201Z" fill="url(#pier)"/>
+      <use xlink:href="#cables" x="384" y="149" color="#739fe2"/>
+      <path d="M348 412 380 126h9l24 286h-13l-17-217-18 217Z" fill="url(#deck)"/>
+      <path d="m380 126 4 1-27 285h-9Z" fill="#83b5f7"/>
+      <path d="m384 127 19 2-21 72h-5Z" fill="url(#pier)"/>
+      <path d="M0 317q310 23 730 40l870 9v9l-870-8Q339 355 0 339Z" fill="url(#deck)"/>
+      <path d="M0 315q310 23 730 40l870 9" fill="none" stroke="#fff" stroke-width="4"/>
+      <path d="M0 324q310 23 730 38l870 8" fill="none" stroke="#a4d3ff" stroke-width="2"/>
+      <path fill="url(#deck)" d="m50 333 16 23v60h24v-60l14-20Zm124 9 13 17v52h18v-52l14-16Zm390 16 12 12v35h14v-35l8-11Zm95 6 9 11v27h12v-27l9-10Zm86 2 8 12v23h10v-23l9-12Zm88 1 8 11v23h10v-23l9-11Z"/>
+      <path d="M49 404h54v13H49zm128-2h38v12h-38zm157 0h108v13H334zm233-3h32v9h-32z" fill="#568ddc"/>
+    </g>
+    <g id="bird" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <path d="M0 0q9-1 14 6 4-9 17-12"/>
+    </g>
+  </defs>
+  <g color="#82ade9">
+    <use xlink:href="#bird" x="560" y="107"/><use xlink:href="#bird" transform="translate(607 77) scale(.66)"/>
+    <use xlink:href="#bird" transform="translate(644 105) scale(.46)"/>
+  </g>
+  <path fill="#e3efff" d="M0 257q62-62 150-19t140 23q105-82 251 17t174 5q54-54 143-6t224-35q111-65 263-11t255-22v200H0Z"/>
+  <use xlink:href="#city"/>
+  <path fill="url(#river)" d="M0 393h1600v127H0z"/>
+  <use xlink:href="#city" transform="translate(0 559) scale(1 -.4)" opacity=".21"/>
+  <use xlink:href="#bridge"/>
+  <g stroke="#fff" opacity=".68" fill="none">
+    <path stroke-width="2" d="M0 420h253m-52 12h129m36-13h165m-78 6h215m-37-20h134m20 21h376m24 4h213m22-21h180M267 473h149m123-14h235m75-13h354m-52 42h198m-179-19h251M37 503h467"/>
+    <path stroke-width="4" d="M153 458h82m143-25h186m-161 8h56m118 44h416m322-66h202m-645 42h203m-257 45h296"/>
+  </g>
+  <path fill="#4788df" d="M0 406q109-3 268 68L0 511Z"/>
+  <path fill="#7aaff4" d="M0 432q196 12 427 88H0Z"/>
+  <path fill="#2c6dd1" opacity=".8" d="M0 457q198 14 280 63H0Z"/>
+</svg>

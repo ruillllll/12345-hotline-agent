@@ -1,7 +1,7 @@
-# 文枢 Helm Chart 默认值
+# 12345 热线政策助手 Helm Chart 默认值
 
 image:
-  repository: school-doc-agent
+  repository: hotline-policy-agent
   tag: "v1.0"
   pullPolicy: IfNotPresent
 
@@ -9,13 +9,13 @@ image:
 secrets:
   deepseekApiKey: ""
   relayApiKey: ""
-  authSecret: "change-me-strong-random-secret"
-  internalApiToken: "change-me-strong-random-token"
+  authSecret: ""
+  internalApiToken: ""
   mongoUser: "wenshu_admin"
-  mongoPassword: "change-me-strong-mongo-password"
-  redisPassword: "change-me-strong-redis-password"
-  mongodbUri: "mongodb://wenshu_admin:change-me-strong-mongo-password@mongodb:27017/wenshu?authSource=admin"
-  redisAddr: "redis://:change-me-strong-redis-password@redis:6379"
+  mongoPassword: "<MONGO_PASSWORD>"
+  redisPassword: "<REDIS_PASSWORD>"
+  mongodbUri: "mongodb://wenshu_admin:<MONGO_PASSWORD>@mongodb:27017/wenshu?authSource=admin"
+  redisAddr: "redis://:<REDIS_PASSWORD>@redis:6379"
 
 # 全局服务
 backend:
@@ -30,7 +30,7 @@ piAgent:
   enabled: true
   replicas: 2
   image:
-    repository: school-doc-agent
+    repository: hotline-policy-agent
     tag: "pi-v1.0"
   resources:
     requests: { cpu: "250m", memory: "256Mi" }
@@ -57,21 +57,21 @@ model:
 # 部门 Agent（模板化：每项渲染一个独立 Deployment + HPA）
 departments:
   - id: dept_jwc
-    name: 教务处
+    name: 政务服务
     minReplicas: 2
     maxReplicas: 20
     resources:
       requests: { cpu: "500m", memory: "512Mi" }
       limits: { cpu: "2000m", memory: "2Gi" }
   - id: dept_xsc
-    name: 学生处
+    name: 民政服务
     minReplicas: 2
     maxReplicas: 20
     resources:
       requests: { cpu: "500m", memory: "512Mi" }
       limits: { cpu: "2000m", memory: "2Gi" }
   - id: dept_hqc
-    name: 后勤处
+    name: 城市管理
     minReplicas: 1
     maxReplicas: 5
     resources:

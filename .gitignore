@@ -22,8 +22,24 @@ out/
 
 # Env / secrets
 .env
-.env.local
+.env.*
+*.env
+*.env.*
+!.env.example
+!*.env.example
 *.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+.npmrc
+secrets.yaml
+secrets.yml
+values.local.yaml
+demo-accounts.json
+*-login.txt
 
 # Data / runtime
 data/
@@ -41,3 +57,8 @@ chroma_data/
 /backend/evaluation/gov12345_scale_v1/vectors.npz
 /.models/
 *.tsbuildinfo
+/compose.local.yml
+/hotline_files/*
+!/hotline_files/.gitkeep
+/backend/evaluation/hotline120/.cache/
+/backend/evaluation/hotline120/results/llm*/progress.jsonl

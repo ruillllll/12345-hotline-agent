@@ -1,7 +1,7 @@
-"""导入 department_files 下的示例部门文档。
+"""导入指定目录下的热线部门文档，供部门知识库演示。
 
 目录名 → 部门 id 映射；递归查找 pdf/docx/md/txt/html。
-用法：python -m scripts.ingest_department_files [--base ../department_files]
+用法：python -m scripts.ingest_department_files [--base ../hotline_files]
 """
 from __future__ import annotations
 
@@ -14,20 +14,22 @@ from app.deps import build_container
 
 # 目录名（或关键词）→ dept_id 映射
 DEPT_MAP = {
-    "教务处": "dept_jwc",
-    "学生处": "dept_xsc",
-    "财务处": "dept_cwc",
-    "人事处": "dept_rsc",
-    "后勤": "dept_hqaq",      # 后勤与安全保卫部（已合并，无独立后勤处）
-    "研究生院": "dept_yjsy",
-    "中法学院": "dept_zfxy",
-    "安全保卫": "dept_hqaq",
+    "政务服务": "dept_jwc",
+    "民政": "dept_xsc",
+    "财政": "dept_cwc",
+    "人力资源": "dept_rsc",
+    "人社": "dept_rsc",
+    "住房保障": "dept_yjsy",
+    "市场监管": "dept_zfxy",
+    "市场监督管理": "dept_zfxy",
+    "城市管理": "dept_hqaq",
+    "城管": "dept_hqaq",
 }
 
 SUFFIXES = {".pdf", ".docx", ".doc", ".md", ".markdown", ".txt", ".html", ".htm"}
 
 # 候选目录（按优先级）：本地 backend/ 目录、Docker 容器内 /app、compose 挂载点
-BASE_CANDIDATES = ["../department_files", "/app/department_files", "department_files"]
+BASE_CANDIDATES = ["../hotline_files", "/app/department_files", "hotline_files"]
 
 
 def resolve_base(explicit: str | None) -> Path:
@@ -90,6 +92,6 @@ async def main(base: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--base", default="", help="示例文档根目录（默认自动探测 ../department_files 或 /app/department_files）")
+    parser.add_argument("--base", default="", help="示例文档根目录（默认自动探测 ../hotline_files 或 /app/department_files）")
     args = parser.parse_args()
     asyncio.run(main(args.base))

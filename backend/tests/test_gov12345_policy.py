@@ -214,17 +214,17 @@ async def test_milvus_uses_primary_ids_only(monkeypatch):
     assert calls[-1] == "closed"
 
 
-def test_synthetic_mapping_never_copies_school_names_or_content(tmp_path):
+def test_synthetic_mapping_never_copies_directory_names_or_content(tmp_path):
     import json
     from scripts.migrate_gov12345_samples import build_samples
 
-    source = tmp_path / "中法学院"
+    source = tmp_path / "私有资料目录"
     source.mkdir()
     (source / "PRIVATE-NAME.txt").write_text("PRIVATE-SOURCE-TEXT", encoding="utf-8")
     samples = build_samples(tmp_path)
     encoded = json.dumps(samples, ensure_ascii=False)
     assert "PRIVATE-" not in encoded
-    assert "中法学院" not in encoded
+    assert "私有资料目录" not in encoded
     assert len(samples["gov12345_service_guides"]) == 1
     assert samples["gov12345_policy_versions"][0]["status"] == "draft"
     assert samples["gov12345_policies"][0]["synthetic"] is True

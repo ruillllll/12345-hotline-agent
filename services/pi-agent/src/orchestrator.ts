@@ -118,7 +118,7 @@ export async function answer(
   }
   const chunks = [...seen.values()].slice(0, 8);
 
-  // 4. Answer（pi Agent + 工具；可补充检索/查校历）
+  // 4. Answer（pi Agent + 工具；可补充检索/查办事日历）
   let answerText = await runAgent(
     runtime,
     ANSWER_PROMPT.replace("{chunks}", formatChunks(chunks) || "（无参考条款）"),

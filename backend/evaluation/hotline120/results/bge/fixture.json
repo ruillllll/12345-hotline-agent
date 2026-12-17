@@ -1,0 +1,9 @@
+{
+  "mongo_database": "gov12345_eval_hl120_c191c7430d37_bge_27159ddc",
+  "milvus_collection": "gov12345_eval_hl120_c191c7430d37_bge_27159ddc",
+  "policies": 30,
+  "versions": 30,
+  "visible_clauses": 1268,
+  "vector_ids": 1268,
+  "approval_simulated": true
+}

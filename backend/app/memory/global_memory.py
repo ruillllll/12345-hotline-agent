@@ -1,4 +1,4 @@
-"""全局记忆：跨部门共享知识（全局 Skills/Rules、学期日历、全校术语）。"""
+"""全局记忆：跨部门共享知识（全局 Skills/Rules、办事日历、热线术语）。"""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -27,7 +27,7 @@ class GlobalMemory:
         await self.store.upsert("global_memory", mem)
         await self.store.upsert("org_memory_items", {
             "_id": "orgmem_global_calendar", "scope": "global", "dept_id": "",
-            "type": "calendar", "title": "当前校历", "content": str(calendar),
+            "type": "calendar", "title": "当前办事日历", "content": str(calendar),
             "source_refs": [], "source_doc_ids": [], "authority": "admin_approved",
             "confidence": 1.0, "review_status": "approved", "status": "active",
             "access_scope": ["student", "teacher", "admin"], "revision": 1,

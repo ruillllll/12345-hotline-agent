@@ -10,7 +10,7 @@ from app.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
-# 内置跨部门 Hook：选课 + 缴费 → 同时检索教务处 + 财务处
+# 内置跨部门 Hook：申报 + 缴费 → 同时检索政务服务 + 财政服务
 DEFAULT_HOOKS = [
     {
         "_id": "hook_cross_dept",
@@ -18,8 +18,8 @@ DEFAULT_HOOKS = [
         "dept_id": "",
         "scope": "global",
         "trigger": {
-            "intent_patterns": ["选课", "缴费", "退费", "休学"],
-            "keyword_any": ["选课", "缴费", "退费", "休学"],
+            "intent_patterns": ["申报", "缴费", "退费", "补办"],
+            "keyword_any": ["申报", "缴费", "退费", "补办"],
             "min_depts": 1,
         },
         "action": {"type": "cross_dept_retrieval", "expand_depts": True},
@@ -63,10 +63,10 @@ class HookEngine:
         query = intent.raw.get("query", "")
         # 触发关键词到部门的静态映射（跨部门协同示例）
         kw_dept = {
-            "选课": "dept_jwc",
+            "申报": "dept_jwc",
             "缴费": "dept_cwc",
             "退费": "dept_cwc",
-            "休学": "dept_jwc",
+            "补办": "dept_jwc",
         }
         for hook in hooks:
             action = hook.get("action", {})

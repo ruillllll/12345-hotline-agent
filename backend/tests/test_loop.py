@@ -25,14 +25,14 @@ async def test_hook_engine_apply():
     engine = HookEngine(store)
     await engine.seed_defaults()
     hooks = await engine.active_hooks()
-    intent = Intent(type="process_guide", depts=["dept_jwc"], raw={"query": "选课和缴费怎么办"})
+    intent = Intent(type="process_guide", depts=["dept_jwc"], raw={"query": "申报和缴费怎么办"})
     depts = await engine.apply(hooks, intent, ["dept_jwc"])
-    assert "dept_cwc" in depts  # cross_dept_hook 扩展财务处
+    assert "dept_cwc" in depts  # cross_dept_hook 扩展财政服务
 
 
 def test_skill_miner_cluster():
     miner = SkillMiner(MemoryStore(), llm=None, min_cluster=2)
-    queries = ["选课时间是什么", "选课什么时候开始", "退课怎么办理", "退课流程是什么"]
+    queries = ["申报时间是什么", "申报什么时候开始", "补办怎么办理", "补办流程是什么"]
     # 用 hash 向量近似（维度一致即可）
     vecs = [[0.1, 0.2], [0.1, 0.25], [0.9, 0.8], [0.9, 0.85]]
     clusters = miner.cluster(queries, vecs)
@@ -41,6 +41,6 @@ def test_skill_miner_cluster():
 
 def test_skill_miner_keyword_fallback():
     miner = SkillMiner(MemoryStore(), llm=None, min_cluster=2)
-    queries = ["选课时间是什么", "选课什么时候开始", "选课截止日期"]
+    queries = ["申报时间是什么", "申报什么时候开始", "申报截止日期"]
     clusters = miner._keyword_group(queries)
     assert clusters

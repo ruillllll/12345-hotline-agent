@@ -1,4 +1,4 @@
-"""种子数据：部门 / 术语表 / FAQ / 校历 / 默认 Rules&Hooks。
+"""12345 热线模拟数据，包括服务部门、咨询术语、办理日历和默认规则。
 
 用法：python -m scripts.seed_data
 """
@@ -12,28 +12,28 @@ from app.deps import build_container
 from app.loop.default_skills import seed_default_skills
 
 DEPARTMENTS = [
-    {"_id": "dept_jwc", "name": "教务处", "name_en": "Academic Affairs", "category": "academic"},
-    {"_id": "dept_xsc", "name": "学生处", "name_en": "Student Affairs", "category": "student"},
-    {"_id": "dept_cwc", "name": "财务处", "name_en": "Finance", "category": "finance"},
-    {"_id": "dept_rsc", "name": "人事处", "name_en": "Human Resources", "category": "admin"},
-    {"_id": "dept_yjsy", "name": "研究生院", "name_en": "Graduate School", "category": "academic"},
-    {"_id": "dept_zfxy", "name": "中法学院", "name_en": "Sino-French Institute", "category": "academic"},
-    {"_id": "dept_hqaq", "name": "后勤与安全保卫部", "name_en": "Logistics & Security", "category": "logistics"},
+    {"_id": "dept_jwc", "name": "政务服务", "name_en": "Government Services", "category": "academic"},
+    {"_id": "dept_xsc", "name": "民政服务", "name_en": "Civil Affairs", "category": "student"},
+    {"_id": "dept_cwc", "name": "财政服务", "name_en": "Public Finance", "category": "finance"},
+    {"_id": "dept_rsc", "name": "人力资源与社会保障", "name_en": "Human Resources and Social Security", "category": "admin"},
+    {"_id": "dept_yjsy", "name": "住房保障", "name_en": "Housing Assistance", "category": "academic"},
+    {"_id": "dept_zfxy", "name": "市场监管", "name_en": "Market Regulation", "category": "academic"},
+    {"_id": "dept_hqaq", "name": "城市管理", "name_en": "Urban Management", "category": "logistics"},
 ]
 
 GLOSSARY = [
-    {"canonical": "辅导员", "synonyms": ["班主任", "导师", "辅导员老师"]},
-    {"canonical": "退课", "synonyms": ["退选", "撤销选课", "drop 课"]},
-    {"canonical": "学费", "synonyms": ["培养费", "学杂费"]},
-    {"canonical": "选课", "synonyms": ["选课系统", "抢课", "课程注册"]},
-    {"canonical": "学分", "synonyms": ["学分制", "学分数"]},
+    {"canonical": "办理时限", "synonyms": ["多久能办好", "办结时间", "办理周期"]},
+    {"canonical": "申请材料", "synonyms": ["所需材料", "要带什么", "材料清单"]},
+    {"canonical": "社会保障卡", "synonyms": ["社保卡", "社会保险卡"]},
+    {"canonical": "公共租赁住房", "synonyms": ["公租房", "公共租赁房", "公共租住房"]},
+    {"canonical": "设施报修", "synonyms": ["设施维修", "故障报修"]},
 ]
 
 CALENDAR = {
-    "current_semester": "2025-2026 第一学期",
+    "current_semester": "模拟办理周期（仅供演示）",
     "semester_start": "2025-09-01",
     "semester_end": "2026-01-18",
-    "week16_20": "选课时间",
+    "week16_20": "模拟集中受理期",
 }
 
 
@@ -75,7 +75,7 @@ async def main() -> None:
     print(f"[glossary] {len(GLOSSARY)} 条")
 
     await container.global_memory.set_calendar(CALENDAR)
-    print("[calendar] 校历已写入全局记忆")
+    print("[calendar] 模拟办理日历已写入全局记忆")
 
     await container.rule_engine.seed_defaults()
     await container.hook_engine.seed_defaults()

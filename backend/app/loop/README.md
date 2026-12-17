@@ -41,8 +41,8 @@ treatment 劣于 control 时自动回滚。
 
 ## 基线 Skill 与自动挖掘 Skill
 
-后端启动和 `scripts.seed_data` 会幂等创建“极端天气安全响应”“校园事项步骤导航”“学术节点与截止日期核验”。
-三者直接进入 `SkillExecutor`，会扩展 query、提升 top-k、注入输出模板或校历约束，并记录 treatment/control、
+后端启动和 `scripts.seed_data` 会幂等创建“极端天气安全响应”“政务事项步骤导航”“办理节点与截止日期核验”。
+三者直接进入 `SkillExecutor`，会扩展 query、提升 top-k、注入输出模板或办事日历约束，并记录 treatment/control、
 命中次数和成功率。Trace 达到聚类阈值后，Skill Miner 仍会生成新的候选 Skill，两类 Skill 共用同一治理链。
 
 ## 演示数据

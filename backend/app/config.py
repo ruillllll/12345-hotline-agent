@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # ---- 服务 ----
-    app_name: str = "文枢 · 跨部门文档处理与问答助手"
+    app_name: str = "12345 热线政策助手"
     host: str = "0.0.0.0"
     port: int = 8000
     log_level: str = "INFO"
@@ -26,7 +26,9 @@ class Settings(BaseSettings):
     gov12345_milvus_token: str = ""
     gov12345_milvus_collection: str = "gov12345_policy_candidates"
     gov12345_embedding_model: str = "hash"
+    gov12345_policy_upload_catalog: str = ""
     gov12345_harness_timeout: float = Field(default=8.0, ge=1, le=120)
+    gov12345_strict_model: bool = False
     gov12345_pi_step_timeout: float = Field(default=1.5, ge=0.25, le=30)
 
     # ---- DeepSeek（主力对话模型） ----

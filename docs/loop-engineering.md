@@ -1,4 +1,10 @@
-# Loop Engineering 自进化机制
+# 12345 热线政策助手的反馈复核与 Loop
+
+## 热线反馈与策略发布
+
+坐席查到政策后，可以针对一次咨询记录采纳、修改或质检意见。负向反馈用于提出查询扩展、答复复核或转办复核候选。授权人员按受理事项复核，回放历史决策，观察灰度组与对照组，再决定发布或回滚。
+
+政策条款仍需经过[独立审核和发布](gov12345-live.md#在网页上传政策)。反馈不能改写已发布的原文。热线策略逻辑见 `backend/app/gov12345/loop.py` 与 `adaptation.py`。下面介绍通用文档问答的 Loop 机制。
 
 ## 1. Loop vs Automation
 
@@ -49,15 +55,15 @@ Execute ──► Observe ──► Reflect ──► Adapt ──► Deploy ─
 
 ## 6. Skills / Hooks / Rules
 
-- **Skills**：程序化知识"怎么做"。如 `deadline_query`（截止时间查询 + 校历工具 + 倒计时模板）。
-- **Hooks**：事件响应"何时触发什么"。如 `cross_dept_hook`（选课+缴费 → 同时检索教务处+财务处）。
+- **Skills** 描述处理步骤。例如 `deadline_query` 将截止时间查询与办事日历结合。
+- **Hooks** 描述触发条件。例如 `cross_dept_hook` 在涉及多个部门时扩展候选检索范围。
 - **Rules**：硬约束"必须遵守"。如 `cite_source_rule`（必须带引用）、`no_guess_rule`（无依据则明说）。
 
 ### 可执行基线 Skill
 
-`backend/app/loop/default_skills.py` 在启动时幂等提供三条真实 workflow：极端天气安全响应、校园事项步骤导航、
-学术节点与截止日期核验。它们用于在高频 Trace 尚未达到自动挖掘阈值前展示完整执行链，且会真实改变 query、top-k、
-输出模板或校历约束，记录版本、分桶、命中和成功率。自动挖掘 Skill 与它们使用同一个 `SkillExecutor`。
+`backend/app/loop/default_skills.py` 在启动时幂等提供三条工作流，分别处理极端天气、事项办理步骤和截止日期核验。
+它们用于在高频 Trace 尚未达到自动挖掘阈值前展示完整执行链，能改变 query、top-k、
+输出模板或办事日历约束，记录版本、分桶、命中和成功率。自动挖掘 Skill 与它们使用同一个 `SkillExecutor`。
 
 ## 7. 人工审核 Loop（部门渐进退出）
 
@@ -83,7 +89,7 @@ Execute ──► Observe ──► Reflect ──► Adapt ──► Deploy ─
 
 运行可选的 `seed_demo_data` 后，每个演示部门还会增加一个 Skill（`skill_<dept>_seed`），包含：
 
-- `unique_rules`：该部门独特规则（如教务处"退课截止第8周、退费按剩余周比例"），种子静态写入。
+- `unique_rules` 保存种子数据中的部门规则，例如核对申请条件和办理期限的原文依据。
 - `rubric_rules`：由 badcase 反思总结出的评分卡规则，**初始为空，运行 Loop 后由 Reflect→Adapt 沉淀**。
   执行「手动触发一次 Loop」时，`_deterministic_suggestions` 会从 badcase 的 `detail.rule` 抽取规则建议，
   并把每条规则追加到对应部门 Skill 的 `rubric_rules`（同时生成待审核的全局/部门 Rule）。

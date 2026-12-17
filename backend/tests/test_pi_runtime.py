@@ -46,13 +46,13 @@ class FakePi:
 @pytest.mark.asyncio
 async def test_intent_prefers_pi_without_calling_local_llm():
     store = MemoryStore()
-    await store.upsert_department({"_id": "dept_jwc", "name": "教务处"})
+    await store.upsert_department({"_id": "dept_jwc", "name": "政务服务"})
     local = FakeLLM(json_result={"type": "other"})
     pi = FakePi(json_result={
         "type": "deadline_query", "depts": ["dept_jwc"], "user_role": "student",
-        "entities": {"matter": "退课"}, "needs_cross_dept": False, "confidence": 0.9,
+        "entities": {"matter": "补办"}, "needs_cross_dept": False, "confidence": 0.9,
     })
-    intent = await IntentAgent(local, store, pi, 1.0).infer("退课截止时间", "u1")
+    intent = await IntentAgent(local, store, pi, 1.0).infer("补办截止时间", "u1")
     assert intent.type == "deadline_query"
     assert local.calls == 0
     assert pi.calls[0][0] == "intent"
@@ -63,7 +63,7 @@ async def test_rewriter_falls_back_to_local_when_pi_unavailable():
     store = MemoryStore()
     local = FakeLLM(json_result={"queries": ["本地改写"]})
     pi = FakePi(json_result=None)
-    queries = await QueryRewriter(local, store, pi, 1.0).rewrite("退课")
+    queries = await QueryRewriter(local, store, pi, 1.0).rewrite("补办")
     assert queries == ["本地改写"]
     assert local.calls == 1
 
@@ -73,16 +73,16 @@ async def test_answer_and_verifier_use_pi_outputs():
     store = MemoryStore()
     chunk = {
         "_id": "d1:0", "doc_id": "d1", "dept_id": "dept_jwc",
-        "chunk_index": 0, "content": "退课截止第八周。", "section_path": [],
+        "chunk_index": 0, "content": "补办截止第八周。", "section_path": [],
     }
     local = FakeLLM(text_result="local answer", json_result={"passed": False})
-    pi_answer = FakePi(text_result="退课截止第八周。[来源1]")
-    answer = await AnswerAgent(local, store, pi_answer, 5.0).generate("何时退课", [chunk])
-    assert answer.content.startswith("退课截止第八周")
+    pi_answer = FakePi(text_result="补办截止第八周。[来源1]")
+    answer = await AnswerAgent(local, store, pi_answer, 5.0).generate("何时补办", [chunk])
+    assert answer.content.startswith("补办截止第八周")
     assert local.calls == 0
 
     pi_verify = FakePi(json_result={"passed": True, "score": 0.95, "issues": []})
-    verdict = await VerifierAgent(local, pi_verify, 3.0).verify("何时退课", answer, [chunk])
+    verdict = await VerifierAgent(local, pi_verify, 3.0).verify("何时补办", answer, [chunk])
     assert verdict.passed and verdict.score == 0.95
     assert local.calls == 0
 

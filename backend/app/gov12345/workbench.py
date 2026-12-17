@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .access import Action, ScopeCode, allows
 from .harness import GovHarness, HarnessResult, classify
-from .loop import Cause, Disposition, GovLoop, Source
+from .loop import Cause, Disposition, GovLoop, SignalKind, Source
 from .memory import CASE, PUBLIC, AuditTrail, GovMemory
 from .policy_facts import PolicyQuery, PolicyReference
 from .privacy import MASK, contains_contact, contains_personal_text, redact, redact_location
@@ -56,6 +56,11 @@ class FeedbackBody(Revision):
     source: Source
     disposition: Disposition
     causes: tuple[Cause, ...] = Field(default=(), max_length=7)
+
+
+class SignalBody(RequestFields):
+    revision: int = Field(ge=1, strict=True)
+    kind: SignalKind
 
 
 class DraftFields(BaseModel):
@@ -278,6 +283,18 @@ class Workbench:
         except ValueError as exc:
             raise DeskError(409, str(exc)) from None
         await self.audit.record(actor, query.scope, "feedback", "interaction", case_id, key)
+        return {"id": key}
+
+    async def signal(self, actor: str, case_id: str, body: SignalBody) -> dict:
+        row, query = await self.load(actor, case_id, edit=True)
+        if row["revision"] != body.revision:
+            raise DeskError(409, "修订已变化，请刷新")
+        try:
+            key, inserted = await self.loop.signal(case_id, query, body.revision, body.kind)
+        except ValueError as exc:
+            raise DeskError(409, str(exc)) from None
+        if inserted:
+            await self.audit.record(actor, query.scope, f"signal_{body.kind}", "interaction", case_id, key)
         return {"id": key}
 
     async def strategy_query(self, actor: str, assignment_id: str) -> PolicyQuery:

@@ -1,4 +1,10 @@
-# 部署（Docker / Kubernetes / Helm）
+# 12345 热线政策助手部署说明
+
+## 本地演示与政策管理
+
+按[服务联调说明](../docs/gov12345-live.md)使用 Docker Compose 启动，登录后依次完成政策上传、独立审核、发布和坐席问答。已有 `.env.local` 的本地项目请使用文档中的组合配置命令，沿用原有数据卷。
+
+下方 Kubernetes 与 Helm 清单供部署通用部门 Agent、后端和 pi 服务使用。部署热线功能时还需[配置政务开关、授权和政策索引](../docs/deployment.md#12345-政务坐席)，并单独部署 Web 前端。示例保留原有命名空间、部门 ID 与监控指标名称。
 
 ## 目录结构
 
@@ -63,12 +69,7 @@ helm install wenshu deploy/helm/wenshu -n wenshu --create-namespace \
 
 ### 新增部门 Agent
 
-```bash
-# 用同一 Chart 模板化部署新部门（每个部门独立 Deployment + HPA）
-helm upgrade --install dept-agent-x deploy/helm/wenshu -n wenshu \
-  --set department.id=dept_x --set department.name="XX处" \
-  --set department.minReplicas=1 --set department.maxReplicas=10
-```
+在部署使用的 values 文件中，向 `departments` 列表追加一项。可复制已有条目，调整 `id`、`name`、`minReplicas`、`maxReplicas` 与 `resources`，保留现有部门以及其他部署参数。用完整的部门列表执行 Helm 升级，每个部门对应独立的 Deployment 与 HPA。
 
 ## 4. 高并发设计（对应技术方案 7.3）
 
@@ -90,11 +91,15 @@ kubectl get hpa -n wenshu
 
 ## 5. 镜像构建
 
+进入 `deploy/` 目录执行。后端、Worker 和部门 Agent 复用后端镜像，pi 服务使用独立标签。集群需能拉取相应镜像。
+
 ```bash
 # 后端
-docker build -t school-doc-agent:v1.0 -f ../backend/Dockerfile ../backend
+docker build -t hotline-policy-agent:v1.0 -f ../backend/Dockerfile ../backend
+# pi Agent Runtime
+docker build -t hotline-policy-agent:pi-v1.0 ../services/pi-agent
 # 前端
-docker build -t school-doc-web:v1.0 ../web
+docker build -t hotline-policy-web:v1.0 ../web
 ```
 
 ## 6. pi Agent Runtime + Next.js 前端
